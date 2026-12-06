@@ -7,8 +7,9 @@ namespace PacMan.Utils
 {
     internal class CollisionSystem
     {
-        private const float InvincibleDuration = 2f;
-        private const float FreezeDuration = 1f;
+        private float deathTimer;
+        private float invincible;
+        public bool IsDying => deathTimer > 0f;
 
         private readonly Map map;
         private readonly Player player;
@@ -16,7 +17,6 @@ namespace PacMan.Utils
         private readonly Random random;
         private readonly (int row, int col) start;
         private int dotsRemaining;
-        private float invincible;
 
         public bool IsGameOver { get; private set; }
         public bool IsLevelCleared { get; private set; }
@@ -32,10 +32,25 @@ namespace PacMan.Utils
 
         public void Update(float dt)
         {
+            if (deathTimer > 0f)
+            {
+                deathTimer -= dt;
+                if (deathTimer <= 0f)
+                {
+                    player.SpawnAt(start.row, start.col);
+                    player.Freeze(Player.FreezeDuration);
+                    invincible = Player.InvincibleDuration;
+                }
+                return;
+            }
             if (invincible > 0f) invincible -= dt;
             EatItem();
             foreach (Ghost g in ghosts)
-                if (Hit(g)) OnHitGhost(g);
+                if (Hit(g))
+                {
+                    OnHitGhost(g);
+                    if (deathTimer >= 0f) break;
+                }
         }
 
         private void EatItem()
@@ -73,9 +88,7 @@ namespace PacMan.Utils
             else if (invincible <= 0f)
             {
                 if (--player.Lives <= 0) { IsGameOver = true; return; }
-                player.SpawnAt(start.row, start.col);
-                player.Freeze(FreezeDuration);
-                invincible = InvincibleDuration;
+                deathTimer = Player.DeathDuration;
             }
         }
 

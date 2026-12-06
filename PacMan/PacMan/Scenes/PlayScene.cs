@@ -22,6 +22,7 @@ namespace PacMan.Scenes
         private CollisionSystem? collision;
         public bool IsGameOver => collision?.IsGameOver ?? false;
         public bool IsLevelCleared => collision?.IsLevelCleared ?? false;
+        public bool IsDying => collision?.IsDying ?? false;
         public event Action? Won;
         public event Action? Lost;
 
@@ -91,12 +92,15 @@ namespace PacMan.Scenes
         {
             if (collision == null || IsGameOver || IsLevelCleared) return;
 
-            var (dx, dy) = input.GetMovementDirection();
-            player.SetDesiredDirection(dx, dy);
-            player.Update(dt, map.Grid);
+            if (!IsDying)
+            {
+                var (dx, dy) = input.GetMovementDirection();
+                player.SetDesiredDirection(dx, dy);
+                player.Update(dt, map.Grid);
 
-            foreach (Ghost ghost in ghosts)
-                ghost.Update(dt, map.Grid);
+                foreach (Ghost ghost in ghosts)
+                    ghost.Update(dt, map.Grid);
+            }
 
             collision.Update(dt);
             if (IsGameOver) Lost?.Invoke();
@@ -105,7 +109,8 @@ namespace PacMan.Scenes
 
         public void Render(Graphics g)
         {
-            player.Render(g);
+            bool hidePlayer = IsDying && (Environment.TickCount / 150) % 2 == 0;
+            if (!hidePlayer) player.Render(g);
 
             foreach (Ghost ghost in ghosts)
                 ghost.Render(g);
