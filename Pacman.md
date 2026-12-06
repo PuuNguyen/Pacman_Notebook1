@@ -24,59 +24,43 @@ Mọi level đều chia sẻ các quy tắc cơ bản sau (được quản lý t
 
 **2\. Thiết Kế Chi Tiết Gameplay:**
 
-+ Gameplay có thể có từ 5 level hoặc nhiều hơn.   
-+ Mỗi level sẽ có từ 5 Ghost trở lên   
-+ Pacman sẽ có 3 mạng mỗi lần chơi. ( Tức là qua 1 level thì pacman sẽ được heal full mạng ). 
++ Gameplay có thể có từ 4 level hoặc nhiều hơn.   
++ Mỗi level sẽ có 4 Ghost, riêng level có BOSS thì chỉ có 1 BOSS duy nhất.   
++ Pacman sẽ có 3 mạng mỗi lần chơi. ( qua 1 level thì pacman sẽ được heal full 3 mạng ). 
 
-\-   **Level 1:** Classic Pacman (Màn Cơ Bản): ( 2 con dí theo player, còn lại random )  
-     **Mục tiêu:** Ăn toàn bộ các chấm nhỏ (`.`)  trên bản đồ để mở cổng hoặc qua màn.  
+\-   **Level 1:** Classic Pacman (Màn Cơ Bản): ( 4 Ghost sẽ di chuyển random )  
+     **Mục tiêu:** Ăn toàn bộ các chấm nhỏ (`.`)  trên bản đồ để qua màn.  
      **Luật chơi truyền thống:**
 
-* Ma di chuyển ngẫu nhiên hoặc bám đuổi cơ bản.  
-* Xuất hiện các **Siêu viên (`S`)**: Khi Pacman ăn được, các con ma sẽ chuyển sang màu khác (hoảng sợ), di chuyển chậm lại và Pacman có thể ăn luôn con ma đó để cộng thêm điểm lớn.
-
+* Ma di chuyển ngẫu nhiên hoặc bám đuổi cơ bản. 
 
 \-   **Level 2:** Time Attack (Đua Thời Gian)  
-     **Mục tiêu:** Tìm đường ngắn nhất thoát khỏi mê cung trước khi hết giờ.  
+     **Mục tiêu:** Ăn hết tất cả coin trên bản đồ trước khi hết giờ.  
      **Luật chơi thay đổi:**
 
-* **Đồng hồ đếm ngược:** Người chơi có giới hạn thời gian (ví dụ: **45 giây**). Giao diện hiển thị thanh thời gian giảm dần ở góc màn hình.  
-* **Không cần ăn hết chấm:** Bản đồ sẽ có một ô đặc biệt là **Cổng Thoát (`E` \- Exit)**. Nhiệm vụ của Pacman là né ma, tìm đường đi ngắn nhất đến ô `E` trước khi đồng hồ điểm về 0\. Có thể ăn càng nhiều điểm càng tốt.
-
+* **Đồng hồ đếm ngược:** Người chơi có giới hạn thời gian (ví dụ: **45 giây**). Giao diện hiển thị thanh thời gian giảm dần ở góc màn hình. 
+* Thời gian càn cạn, enemy di chuyẻn càng nhanh và số xu trong map sẽ biến mất dần dần.  
 
 \-   **Level 3**: Fog of War (Hạn chế tầm nhìn)  
     **Mục tiêu:** Sống sót và hoàn thành màn chơi trong điều kiện tầm nhìn bị che khuất.  
     **Luật chơi thay đổi:**
 
-* **Hiệu ứng Sương mù (Fog of War):** Toàn bộ bản đồ bị phủ màu đen kịt. Chỉ có một vùng sáng nhỏ xung quanh Pacman (bán kính khoảng 2-3 ô) là hiển thị rõ đường đi, tường và các chấm.  
-* **Ma ẩn nấp:** Các con ma ẩn trong bóng tối và chỉ lộ diện khi đến gần vùng sáng của Pacman.
+* **Hiệu ứng Sương mù (Fog of War):** Toàn bộ bản đồ bị phủ màu đen kịt. Chỉ có một vùng sáng nhỏ xung quanh Pacman (bán kính khoảng 2-3 ô) là hiển thị rõ đường đi, tường và các chấm. 
+* User ban đầu sẽ có một khoảng thời gian để xem nguyên map và ghi nhớ, sau đó thu tối lại chỉ còn vùng xung quanh của PacMan.
 
+\-   **Level 4:** Labyrinth Boss
 
-\-   **Level 4**: Ghost Hunter  
-    **Mục tiêu:** chủ động tiêu diệt ma và ăn toàn bộ các chấm nhỏ (`.`)  trên bản đồ để mở cổng hoặc qua màn. ( Giống level 1 nhưng thêm Item )  
-    **Luật chơi thay đổi:**
-
-* Trên bản đồ sẽ rải rác các Siêu viên (Super Ball \- ký hiệu là `S`). Khi Pacman di chuyển vào ô chứa viên `S` này và "ăn" nó , pacman kích hoạt power mode.  
-* **Tốc độ x2:** Pacman nhận được một phần thưởng tốc độ (Speed Boost), di chuyển nhanh hơn hẳn so với các màn khác trong vòng 10-12 giây.  
-* **Bán kính càn quét:** Không cần phải chạm trực tiếp vào ô của con ma, bất kỳ con ma nào đi lại gần Pacman trong phạm vi **1 ô xung quanh** (trên, dưới, trái, phải) cũng sẽ bị hút vào và ngủm ngay lập tức. Với mỗi lần kill ghost thì pacman sẽ được heal 1 mạng.  
-* Điểm số sẽ nhân cấp số nhân cực lớn nếu bạn ăn liền tù tì nhiều con ma trong thời gian Power Mode (Ví dụ: Con 1 \= 200đ, Con 2 \= 400đ, Con 3 \= 800đ, Con 4 \= 1600đ, Con 5 \= 3200đ).  
-* Những con ma bị ăn sẽ không biến mất vĩnh viễn, mà sau khoảng 5 giây sẽ respawn và nó được buff. 
-
-
-\-   **Level 5:** Labyrinth Boss & Smart AI 
-
-    **Mục tiêu:** Thu thập đủ chìa khóa mở cổng để thắng.
+    **Mục tiêu:** Ăn hết coin và hoàn thành màn chơi
 
     **Luật chơi thay đổi:**
 
-* Cơ bản là giống level 4 \+ 1  
-* **Hệ thống Chìa Khóa (`K` \- Key) & Cổng Khóa (`E` \- Exit):** Bản đồ có giấu 3 chiếc chìa khóa. Pacman bắt buộc phải đi nhặt đủ 3 chìa thì ô Cổng Thoát (`E`) mới mở sáng để qua màn.  
+* **BOSS:** Khi Boss xuất hiện đẻ ra 3 con enemy trong 1 khoảng gian, thêm items trong Map kích hoạt Power cho Pacman, xuất hiện cố định tại 1 vị trí trong map, và sau khi đớp items có thể ăn hết con của Boss. Item random xuất hiện sau khi ăn lần đầu. Mỗi lần Boss chỉ sinh tối đa 3 con enemy, mỗi khi 1 con bị tiêu diệt thì Boss sẽ sinh thêm 1 con cho đủ 3 con.
 * **Movement của Bot:** ko còn con nào move ngẫu nhiên nữa, và chủ động dí theo player.  
     
     
     
     
-  
+
 
 
 **II. Cấu trúc Thư mục và Phân chia Lớp (Project Architecture)** 
@@ -192,7 +176,7 @@ Chứa toàn bộ nguyên liệu đồ họa và âm thanh để làm game sinh 
 * Lập trình logic cho **Level 1**:  
   * Đọc bản đồ thành ma trận `Grid`.  
   * Cho Pacman di chuyển bằng bàn phím qua `InputManager`.  
-  * Cho 5 con ma di chuyển (2 con đuổi theo Player bằng thuật toán đơn giản, 3 con đi ngẫu nhiên).  
+  * Cho 4 con ma di chuyển (2 con đuổi theo Player bằng thuật toán đơn giản, 2 con đi ngẫu nhiên).  
   * Xử lý va chạm: Ăn chấm nhỏ cộng điểm, ăn siêu viên `S` kích hoạt Power Mode (ma đổi màu, Pacman đụng vào được \+1 mạng và ma hồi sinh), chạm ma bình thường thì trừ mạng.
 
 #### **Bước 3: Đóng gói vào Scene và Form chính (`MainForm.cs` & `PlayScene.cs`)**
@@ -207,11 +191,10 @@ Chứa toàn bộ nguyên liệu đồ họa và âm thanh để làm game sinh 
   * `HomeForm.cs`: Menu chính bấm nút "Play" sẽ gọi sang `MainForm` (chạy Level 1).  
   * `ScoreboardForm.cs`: Lưu điểm số vào file JSON và hiển thị lên bảng xếp hạng.
 
-#### **Bước 5: Mở rộng các Level 2, 3, 4, 5**
+#### **Bước 5: Mở rộng các Level 2, 3, 4**
 
 * Khi toàn bộ hệ thống khung sườn, menu, điểm số đã chạy trơn tru, bắt đầu viết tiếp các logic riêng biệt cho từng màn:  
   * Thêm đồng hồ đếm ngược cho **Level 2** (Time Attack).  
   * Thêm hiệu ứng sương mù `GraphicsPath` cho **Level 3** (Fog of War).  
   * Thêm cơ chế càn quét nhân đôi điểm số cho **Level 4** (Super Power Mode).  
-  * Thêm hệ thống chìa khóa `K`, cổng khóa `E` và thuật toán tìm đường thông minh A\*/BFS cho **Level 5** (Boss & Smart AI).
 
