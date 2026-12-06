@@ -28,6 +28,8 @@ namespace WinFormsApp1
         private readonly PlayScene playScene;
         private readonly GameLoop gameLoop;
         private readonly Label scoreLabel;
+        private readonly Label livesLabel;
+        private readonly Image heartImage;
 
         public MapViewForm(Map map, string title)
         {
@@ -46,8 +48,9 @@ namespace WinFormsApp1
             orangeGhostImage = Image.FromStream(orangeGhostStream);
             coinStream = new MemoryStream(global::PacMan.Properties.Resources.Coin);
             coinImage = Image.FromStream(coinStream);
+            heartImage = global::PacMan.Properties.Resources.heart;
 
-            var ghostSprites = new Dictionary<char, Image>
+        var ghostSprites = new Dictionary<char, Image>
             {
                 ['G'] = greenGhostImage,
                 ['R'] = redGhostImage,
@@ -76,13 +79,25 @@ namespace WinFormsApp1
 
             scoreLabel = new Label
             {
-                Location = new Point(10, map.Rows * TileSize + 10),
+                Location = new Point(10, map.Rows * TileSize + 12),
                 AutoSize = true,
                 ForeColor = Color.White,
-                Font = new Font("Arial", 12, FontStyle.Bold),
-                Text = "Score: 0   Lives: 3"
+                Font = GameFonts.Hud,
+                Text = "SCORE: 0"
             };
             Controls.Add(scoreLabel);
+            scoreLabel.UseCompatibleTextRendering = true;
+
+            livesLabel = new Label
+            {
+                AutoSize = true,
+                ForeColor = Color.White,
+                Font = GameFonts.Hud,
+                Text = "LIVES:"
+            };
+            Controls.Add(livesLabel);
+            livesLabel.Location = new Point(scoreLabel.Right + 30, scoreLabel.Top);
+            livesLabel.UseCompatibleTextRendering = true;
 
             playScene.Won += () => BeginInvoke(() => EndGame($"Bạn đã thắng!\nĐiểm: {playScene.Player.Score}", "Chiến thắng"));
             playScene.Lost += () => BeginInvoke(() => EndGame($"Game Over! Ma đã bắt bạn.\nĐiểm: {playScene.Player.Score}", "Thua cuộc"));
@@ -135,8 +150,9 @@ namespace WinFormsApp1
 
         private void DrawMap(Graphics g)
         {
-            string text = $"Score: {playScene.Player.Score}   Lives: {playScene.Player.Lives}";
+            string text = $"SCORE: {playScene.Player.Score}";
             if (scoreLabel.Text != text) scoreLabel.Text = text;
+            livesLabel.Location = new Point(scoreLabel.Right + 30, scoreLabel.Top);
 
             ImageAnimator.UpdateFrames(pacmanImage);
             ImageAnimator.UpdateFrames(greenGhostImage);
@@ -187,6 +203,8 @@ namespace WinFormsApp1
                     }
                 }
             }
+
+            DrawHearts(g);
         }
 
         private static void DrawSprite(Graphics g, Image image, Rectangle rect)
@@ -209,6 +227,19 @@ namespace WinFormsApp1
             MapBrowserForm.RecordBestScore(Text, playScene.Player.Score);
             MessageBox.Show(message, title);
             Close();
+        }
+
+        private void DrawHearts(Graphics g)
+        {
+            const int size = 24, gap = 6;
+            int x = livesLabel.Right + 10;
+            int y = livesLabel.Top + (livesLabel.Height - size) / 2;
+
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor; // giữ pixel sắc nét
+            g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;                // tránh lệch viền
+
+            for (int i = 0; i < playScene.Player.Lives; i++)
+                g.DrawImage(heartImage, x + i * (size + gap), y, size, size);
         }
     }
 }

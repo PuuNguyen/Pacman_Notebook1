@@ -10,6 +10,7 @@ namespace WinFormsApp1
         static void Main()
         {
             ApplicationConfiguration.Initialize();
+            GameFonts.Load();
             Application.Run(new MapBrowserForm());
         }
     }
