@@ -27,6 +27,11 @@ namespace PacMan.Scenes
         private float challengeElapsed;
         private float dotDecayElapsed;
         private bool timedOut;
+        private readonly bool fogMode;
+        private readonly FogOfWar? fog;
+        private readonly int tileSize;
+        // Đổi thành true nếu Player.PixelX/PixelY đã là TÂM của Pacman (không phải góc trên-trái)
+        private const bool PixelIsCenter = false;
 
         private CollisionSystem? collision;
         public bool IsGameOver => timedOut || (collision?.IsGameOver ?? false);
@@ -52,8 +57,12 @@ namespace PacMan.Scenes
             bool timedChallenge = false,
             float challengeDuration = 120f,
             bool twoPlayerMode = false,
-            bool computerOpponent = false)
+            bool computerOpponent = false,
+            bool fogMode = false)
         {
+            this.tileSize = tileSize;
+            this.fogMode = fogMode;
+            if (fogMode) fog = new FogOfWar(tileSize);
             this.map = map ?? throw new ArgumentNullException(nameof(map));
             this.input = input ?? throw new ArgumentNullException(nameof(input));
             this.ghostSprites = ghostSprites ?? throw new ArgumentNullException(nameof(ghostSprites));
@@ -127,11 +136,28 @@ namespace PacMan.Scenes
             if (secondPlayer != null)
                 starts.Add((secondPlayer.Row, secondPlayer.Col));
             collision = new CollisionSystem(map, players, ghosts, random, starts);
+            if (fog != null)
+            {
+                fog.Reset();
+                collision.LightCollected += fog.CollectLight;
+            }
         }
+
+        private RectangleF MapRect => new(0, 0, map.Columns * tileSize, map.Rows * tileSize);
+
+        private PointF FogCenter => PixelIsCenter
+            ? new PointF(player.PixelX, player.PixelY)
+            : new PointF(player.PixelX + tileSize / 2f, player.PixelY + tileSize / 2f);
 
         public void Update(float dt)
         {
             if (collision == null || IsGameOver || IsLevelCleared) return;
+
+            if (fog != null)
+            {
+                fog.Update(dt, FogCenter, MapRect);
+                if (fog.State == FogState.Preview) return; // đứng yên trong lúc xem map
+            }
 
             if (timedChallenge)
             {
@@ -208,6 +234,12 @@ namespace PacMan.Scenes
 
             foreach (Ghost ghost in ghosts)
                 ghost.Render(g);
+
+            if (fog != null)
+            {
+                fog.Draw(g, FogCenter, MapRect);
+                fog.DrawPreviewHint(g, MapRect);
+            }
         }
 
         private (int row, int column) FindSecondPlayerSpawn()

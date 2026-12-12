@@ -63,7 +63,7 @@ namespace WinFormsApp1
             coinImage = Image.FromStream(coinStream);
             heartImage = global::PacMan.Properties.Resources.heart;
 
-        var ghostSprites = new Dictionary<char, Image>
+            var ghostSprites = new Dictionary<char, Image>
             {
                 ['G'] = greenGhostImage,
                 ['R'] = redGhostImage,
@@ -84,7 +84,9 @@ namespace WinFormsApp1
                 timedChallenge: timedChallenge,
                 challengeDuration: 60f,
                 twoPlayerMode: hasOpponent,
-                computerOpponent: computerOpponent);
+                computerOpponent: computerOpponent,
+                fogMode: string.Equals(
+                    Path.GetFileNameWithoutExtension(title), "Map3", StringComparison.OrdinalIgnoreCase));
 
             scoreLabel = new Label
             {
@@ -261,6 +263,11 @@ namespace WinFormsApp1
                             DrawSprite(g, coinImage, rect, floorBrush);
                             break;
 
+                        case 'L':
+                            g.FillRectangle(floorBrush, rect);
+                            DrawLightOrb(g, rect);
+                            break;
+
                         case 'P':
                             DrawSprite(g, pacmanImage, rect, floorBrush);
                             break;
@@ -289,6 +296,14 @@ namespace WinFormsApp1
             }
 
             DrawHearts(g);
+        }
+
+        private static void DrawLightOrb(Graphics g, Rectangle rect)
+        {
+            using var halo = new SolidBrush(Color.FromArgb(90, 120, 220, 255));
+            using var core = new SolidBrush(Color.FromArgb(255, 235, 255, 255));
+            g.FillEllipse(halo, rect.X + 3, rect.Y + 3, rect.Width - 6, rect.Height - 6);
+            g.FillEllipse(core, rect.X + 9, rect.Y + 9, rect.Width - 18, rect.Height - 18);
         }
 
         private static void DrawSprite(Graphics g, Image image, Rectangle rect, Brush background)
