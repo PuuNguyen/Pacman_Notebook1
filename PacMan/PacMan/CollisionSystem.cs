@@ -7,62 +7,111 @@ namespace PacMan.Utils
 {
     internal class CollisionSystem
     {
-        private float deathTimer;
-        private float invincible;
-        public bool IsDying => deathTimer > 0f;
-
         private readonly Map map;
-        private readonly Player player;
+        private readonly IReadOnlyList<Player> players;
         private readonly IReadOnlyList<Ghost> ghosts;
         private readonly Random random;
-        private readonly (int row, int col) start;
+        private readonly (int row, int col)[] starts;
+        private readonly float[] deathTimers;
+        private readonly float[] invincibilityTimers;
         private int dotsRemaining;
+
+        public bool IsDying => IsPlayerDying(players[0]);
 
         public bool IsGameOver { get; private set; }
         public bool IsLevelCleared { get; private set; }
 
-        public CollisionSystem(Map map, Player player, IReadOnlyList<Ghost> ghosts,
-                               Random random, (int row, int col) start)
+        public CollisionSystem(Map map, IReadOnlyList<Player> players, IReadOnlyList<Ghost> ghosts,
+                               Random random, IReadOnlyList<(int row, int col)> starts)
         {
-            this.map = map; this.player = player; this.ghosts = ghosts;
-            this.random = random; this.start = start;
+            if (players.Count == 0 || players.Count != starts.Count)
+                throw new ArgumentException("Mỗi người chơi cần một vị trí hồi sinh.", nameof(starts));
+            this.map = map;
+            this.players = players;
+            this.ghosts = ghosts;
+            this.random = random;
+            this.starts = new (int row, int col)[starts.Count];
+            for (int i = 0; i < starts.Count; i++)
+                this.starts[i] = starts[i];
+            deathTimers = new float[players.Count];
+            invincibilityTimers = new float[players.Count];
             foreach (char c in map.Grid)
                 if (c == '.') dotsRemaining++;
         }
 
+        public bool IsPlayerDying(Player player) => deathTimers[GetPlayerIndex(player)] > 0f;
+
         public void Update(float dt)
         {
-            if (deathTimer > 0f)
+            for (int playerIndex = 0; playerIndex < players.Count; playerIndex++)
             {
-                deathTimer -= dt;
-                if (deathTimer <= 0f)
+                Player player = players[playerIndex];
+                if (player.Lives <= 0)
+                    continue;
+
+                if (deathTimers[playerIndex] > 0f)
                 {
-                    player.SpawnAt(start.row, start.col);
-                    player.Freeze(Player.FreezeDuration);
-                    invincible = Player.InvincibleDuration;
+                    deathTimers[playerIndex] -= dt;
+                    if (deathTimers[playerIndex] <= 0f)
+                    {
+                        var start = starts[playerIndex];
+                        player.SpawnAt(start.row, start.col);
+                        player.Freeze(Player.FreezeDuration);
+                        invincibilityTimers[playerIndex] = Player.InvincibleDuration;
+                    }
+                    continue;
                 }
-                return;
+
+                if (invincibilityTimers[playerIndex] > 0f)
+                    invincibilityTimers[playerIndex] -= dt;
+                EatItem(player);
+                foreach (Ghost ghost in ghosts)
+                {
+                    if (!Hit(player, ghost))
+                        continue;
+                    OnHitGhost(player, ghost, playerIndex);
+                    break;
+                }
             }
-            if (invincible > 0f) invincible -= dt;
-            EatItem();
-            foreach (Ghost g in ghosts)
-                if (Hit(g))
-                {
-                    OnHitGhost(g);
-                    if (deathTimer >= 0f) break;
-                }
+
+            IsGameOver = true;
+            foreach (Player player in players)
+                IsGameOver &= player.Lives <= 0;
         }
 
-        private void EatItem()
+        public bool RemoveRandomCoin()
         {
-            char t = map.Grid[player.Row, player.Col];
-            if (t == '.')
+            var coins = new List<(int row, int column)>();
+            for (int row = 0; row < map.Rows; row++)
+            {
+                for (int column = 0; column < map.Columns; column++)
+                {
+                    if (map.Grid[row, column] == '.' && !IsOccupiedByPlayer(row, column))
+                        coins.Add((row, column));
+                }
+            }
+
+            if (coins.Count == 0)
+                return false;
+
+            var coin = coins[random.Next(coins.Count)];
+            map.Grid[coin.row, coin.column] = ' ';
+            dotsRemaining--;
+            if (dotsRemaining <= 0)
+                IsLevelCleared = true;
+            return true;
+        }
+
+        private void EatItem(Player player)
+        {
+            char tile = map.Grid[player.Row, player.Col];
+            if (tile == '.')
             {
                 map.Grid[player.Row, player.Col] = ' ';
                 player.Score += 10;
                 if (--dotsRemaining <= 0) IsLevelCleared = true;
             }
-            else if (t == 'S')
+            else if (tile == 'S')
             {
                 map.Grid[player.Row, player.Col] = ' ';
                 player.Score += 50;
@@ -70,38 +119,55 @@ namespace PacMan.Utils
             }
         }
 
-        private bool Hit(Ghost g)
+        private static bool Hit(Player player, Ghost ghost)
         {
-            float dx = player.PixelX - g.PixelX, dy = player.PixelY - g.PixelY;
-            float r = player.TileSize * 0.6f;
-            return dx * dx + dy * dy < r * r;
+            float dx = player.PixelX - ghost.PixelX, dy = player.PixelY - ghost.PixelY;
+            float radius = player.TileSize * 0.6f;
+            return dx * dx + dy * dy < radius * radius;
         }
 
-        private void OnHitGhost(Ghost g)
+        private void OnHitGhost(Player player, Ghost ghost, int playerIndex)
         {
             if (player.IsPowerMode)
             {
                 player.Heal();
                 player.Score += 200;
-                Respawn(g);
+                Respawn(ghost, player);
             }
-            else if (invincible <= 0f)
+            else if (invincibilityTimers[playerIndex] <= 0f)
             {
-                if (--player.Lives <= 0) { IsGameOver = true; return; }
-                deathTimer = Player.DeathDuration;
+                if (--player.Lives <= 0)
+                    return;
+                deathTimers[playerIndex] = Player.DeathDuration;
             }
         }
 
-        private void Respawn(Ghost g)
+        private void Respawn(Ghost ghost, Player player)
         {
             for (int i = 0; i < 100; i++)
             {
-                int r = random.Next(map.Rows), c = random.Next(map.Columns);
-                if (map.Grid[r, c] == '#') continue;
-                if (Math.Abs(r - player.Row) + Math.Abs(c - player.Col) < 6) continue;
-                g.SpawnAt(r, c);
+                int row = random.Next(map.Rows), column = random.Next(map.Columns);
+                if (map.Grid[row, column] == '#') continue;
+                if (Math.Abs(row - player.Row) + Math.Abs(column - player.Col) < 6) continue;
+                ghost.SpawnAt(row, column);
                 return;
             }
+        }
+
+        private int GetPlayerIndex(Player player)
+        {
+            for (int i = 0; i < players.Count; i++)
+                if (ReferenceEquals(players[i], player))
+                    return i;
+            throw new ArgumentException("Người chơi không thuộc màn này.", nameof(player));
+        }
+
+        private bool IsOccupiedByPlayer(int row, int column)
+        {
+            foreach (Player player in players)
+                if (row == player.Row && column == player.Col)
+                    return true;
+            return false;
         }
     }
 }

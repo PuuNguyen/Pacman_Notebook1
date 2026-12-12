@@ -1,0 +1,362 @@
+﻿using System.Drawing;
+using System.Collections.Generic;
+using System.IO;
+using System.Windows.Forms;
+using PacMan.Core;
+using PacMan.Scenes;
+using PacMan.Strategies;
+
+namespace WinFormsApp1
+{
+    public class MapViewForm : Form
+    {
+        private const int TileSize = 30;
+        private readonly Map map;
+        private readonly MemoryStream pacmanStream;
+        private readonly Image pacmanImage;
+        private readonly MemoryStream greenGhostStream;
+        private readonly Image greenGhostImage;
+        private readonly MemoryStream redGhostStream;
+        private readonly Image redGhostImage;
+        private readonly MemoryStream yellowGhostStream;
+        private readonly Image yellowGhostImage;
+        private readonly MemoryStream orangeGhostStream;
+        private readonly Image orangeGhostImage;
+        private readonly MemoryStream coinStream;
+        private readonly Image coinImage;
+        private readonly InputManager input;
+        private readonly PlayScene playScene;
+        private readonly GameLoop gameLoop;
+        private readonly Label scoreLabel;
+        private readonly Label? secondScoreLabel;
+        private readonly Label livesLabel;
+        private readonly Label? secondLivesLabel;
+        private readonly Label? timerLabel;
+        private readonly Image heartImage;
+        private readonly bool timedChallenge;
+        private readonly GameMode gameMode;
+        private readonly bool hasOpponent;
+        private readonly bool computerOpponent;
+        private readonly string playerOneName;
+        private string opponentName => computerOpponent ? "MÁY" : "PLAYER 2";
+
+        public MapViewForm(Map map, string title, GameMode gameMode = GameMode.OnePlayer, string playerOneName = "PLAYER 1")
+        {
+            this.map = map;
+            this.gameMode = gameMode;
+            hasOpponent = gameMode != GameMode.OnePlayer;
+            computerOpponent = gameMode == GameMode.PlayerVersusComputer;
+            this.playerOneName = playerOneName;
+            input = new InputManager();
+            timedChallenge = string.Equals(
+                Path.GetFileNameWithoutExtension(title), "Map2", StringComparison.OrdinalIgnoreCase);
+
+            pacmanStream = new MemoryStream(global::PacMan.Properties.Resources.pacman);
+            pacmanImage = Image.FromStream(pacmanStream);
+            greenGhostStream = new MemoryStream(global::PacMan.Properties.Resources.GreenGhost);
+            greenGhostImage = Image.FromStream(greenGhostStream);
+            redGhostStream = new MemoryStream(global::PacMan.Properties.Resources.RedGhost);
+            redGhostImage = Image.FromStream(redGhostStream);
+            yellowGhostStream = new MemoryStream(global::PacMan.Properties.Resources.YellowGhost);
+            yellowGhostImage = Image.FromStream(yellowGhostStream);
+            orangeGhostStream = new MemoryStream(global::PacMan.Properties.Resources.OrangeGhost);
+            orangeGhostImage = Image.FromStream(orangeGhostStream);
+            coinStream = new MemoryStream(global::PacMan.Properties.Resources.Coin);
+            coinImage = Image.FromStream(coinStream);
+            heartImage = global::PacMan.Properties.Resources.heart;
+
+        var ghostSprites = new Dictionary<char, Image>
+            {
+                ['G'] = greenGhostImage,
+                ['R'] = redGhostImage,
+                ['O'] = orangeGhostImage,
+                ['Y'] = yellowGhostImage
+            };
+
+            // Áp movement vào ghost (hiện tại tạm áp vào map 1)
+            Func<char, IGhostMovementStrategy> strategyFactory;
+            if (title.Contains("Map1", StringComparison.OrdinalIgnoreCase))
+            {
+                strategyFactory = _ => new RandomGhostMovementStrategy();
+            }
+            else
+            {
+                // Tạm thời các map khác cũng dùng random
+                strategyFactory = _ => new RandomGhostMovementStrategy();
+            }
+            playScene = new PlayScene(
+                map,
+                input,
+                pacmanImage,
+                ghostSprites,
+                strategyFactory: strategyFactory,
+                tileSize: TileSize,
+                timedChallenge: timedChallenge,
+                challengeDuration: 60f,
+                twoPlayerMode: hasOpponent,
+                computerOpponent: computerOpponent);
+
+            scoreLabel = new Label
+            {
+                Location = new Point(10, map.Rows * TileSize + 12),
+                AutoSize = true,
+                ForeColor = Color.White,
+                Font = GameFonts.Hud,
+                Text = hasOpponent ? "P1: 0" : "SCORE: 0"
+            };
+            Controls.Add(scoreLabel);
+            scoreLabel.UseCompatibleTextRendering = true;
+
+            secondScoreLabel = hasOpponent
+                ? new Label
+                {
+                    Location = new Point(scoreLabel.Left, scoreLabel.Top + 28),
+                    AutoSize = true,
+                    ForeColor = Color.Gold,
+                    Font = GameFonts.Hud,
+                    Text = computerOpponent ? "MÁY: 0" : "P2: 0"
+                }
+                : null;
+            if (secondScoreLabel != null)
+            {
+                Controls.Add(secondScoreLabel);
+                secondScoreLabel.UseCompatibleTextRendering = true;
+            }
+
+            timerLabel = timedChallenge
+                ? new Label
+                {
+                    AutoSize = true,
+                    ForeColor = Color.White,
+                    Font = GameFonts.Hud,
+                    Text = "TIME: 01:00"
+                }
+                : null;
+            if (timerLabel != null)
+            {
+                Controls.Add(timerLabel);
+                timerLabel.Location = new Point(secondScoreLabel?.Right + 24 ?? scoreLabel.Right + 24, scoreLabel.Top);
+                timerLabel.UseCompatibleTextRendering = true;
+            }
+
+            livesLabel = new Label
+            {
+                AutoSize = true,
+                ForeColor = Color.White,
+                Font = GameFonts.Hud,
+                Text = "LIVES:"
+            };
+            Controls.Add(livesLabel);
+            livesLabel.Location = new Point(
+                timerLabel?.Right + 24 ?? secondScoreLabel?.Right + 24 ?? scoreLabel.Right + 30, scoreLabel.Top);
+            livesLabel.UseCompatibleTextRendering = true;
+
+            secondLivesLabel = hasOpponent
+                ? new Label
+                {
+                    AutoSize = true,
+                    ForeColor = Color.Gold,
+                    Font = GameFonts.Hud,
+                    Text = computerOpponent ? "MÁY LIVES:" : "P2 LIVES:"
+                }
+                : null;
+            if (secondLivesLabel != null)
+            {
+                Controls.Add(secondLivesLabel);
+                secondLivesLabel.Location = new Point(secondScoreLabel!.Right + 24, secondScoreLabel.Top);
+                secondLivesLabel.UseCompatibleTextRendering = true;
+            }
+
+            playScene.Won += () => BeginInvoke(() => EndGame(BuildResultMessage("Đã thu thập hết điểm!"), "Kết quả"));
+            playScene.Lost += () => BeginInvoke(() => EndGame(
+                BuildResultMessage(playScene.HasTimedOut ? "Hết thời gian!" : "Game Over! Ma đã bắt hết người chơi."),
+                "Kết quả"));
+
+            Text = title;
+            BackColor = Color.Black;
+            DoubleBuffered = true;
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            ClientSize = new Size(map.Columns * TileSize, map.Rows * TileSize + (twoPlayerMode ? 68 : 40));  //chừa chỗ hiện score và live
+            StartPosition = FormStartPosition.CenterScreen;
+            KeyPreview = true;
+            Paint += (s, e) => DrawMap(e.Graphics);
+            KeyDown += (s, e) => input.KeyDown(e.KeyCode);
+            KeyUp += (s, e) => input.KeyUp(e.KeyCode);
+
+            gameLoop = new GameLoop(this, playScene);
+            Shown += (s, e) => gameLoop.Start();
+
+            ImageAnimator.Animate(pacmanImage, FrameChanged);
+            ImageAnimator.Animate(greenGhostImage, FrameChanged);
+            ImageAnimator.Animate(yellowGhostImage, FrameChanged);
+            ImageAnimator.Animate(orangeGhostImage, FrameChanged);
+            ImageAnimator.Animate(redGhostImage, FrameChanged);
+            ImageAnimator.Animate(coinImage, FrameChanged);
+            FormClosed += (s, e) =>
+            {
+                gameLoop.Dispose();
+                ImageAnimator.StopAnimate(pacmanImage, FrameChanged);
+                ImageAnimator.StopAnimate(greenGhostImage, FrameChanged);
+                ImageAnimator.StopAnimate(yellowGhostImage, FrameChanged);
+                ImageAnimator.StopAnimate(orangeGhostImage, FrameChanged);
+                ImageAnimator.StopAnimate(redGhostImage, FrameChanged);
+                ImageAnimator.StopAnimate(coinImage, FrameChanged);
+                pacmanImage.Dispose();
+                pacmanStream.Dispose();
+                greenGhostImage.Dispose();
+                greenGhostStream.Dispose();
+                redGhostImage.Dispose();
+                redGhostStream.Dispose();
+                yellowGhostImage.Dispose();
+                yellowGhostStream.Dispose();
+                orangeGhostImage.Dispose();
+                orangeGhostStream.Dispose();
+                coinImage.Dispose();
+                coinStream.Dispose();
+            };
+
+        }
+
+        private void DrawMap(Graphics g)
+        {
+            string text = $"SCORE: {playScene.Player.Score}";
+            if (hasOpponent)
+            {
+                text = $"P1: {playScene.Player.Score}";
+                string secondText = $"{(computerOpponent ? "MÁY" : "P2")}: {playScene.SecondPlayer?.Score ?? 0}";
+                if (scoreLabel.Text != text) scoreLabel.Text = text;
+                if (secondScoreLabel!.Text != secondText) secondScoreLabel.Text = secondText;
+            }
+            else if (scoreLabel.Text != text)
+            {
+                scoreLabel.Text = text;
+            }
+            if (timerLabel != null)
+            {
+                int seconds = (int)Math.Ceiling(playScene.TimeRemaining);
+                timerLabel.Text = $"TIME: {seconds / 60:00}:{seconds % 60:00}";
+                timerLabel.ForeColor = seconds <= 30 ? Color.OrangeRed : Color.White;
+            }
+            livesLabel.Text = hasOpponent ? "P1 LIVES:" : "LIVES:";
+            livesLabel.Location = new Point(
+                timerLabel?.Right + 24 ?? secondScoreLabel?.Right + 24 ?? scoreLabel.Right + 30, scoreLabel.Top);
+            if (secondLivesLabel != null)
+            {
+                secondLivesLabel.Text = "P2 LIVES:";
+                secondLivesLabel.Location = new Point(secondScoreLabel!.Right + 24, secondScoreLabel.Top);
+            }
+
+            ImageAnimator.UpdateFrames(pacmanImage);
+            ImageAnimator.UpdateFrames(greenGhostImage);
+            ImageAnimator.UpdateFrames(redGhostImage);
+            ImageAnimator.UpdateFrames(yellowGhostImage);
+            ImageAnimator.UpdateFrames(orangeGhostImage);
+            ImageAnimator.UpdateFrames(coinImage);
+            using var floorBrush = new SolidBrush(Color.Black);
+
+            for (int row = 0; row < map.Rows; row++)
+            {
+                for (int col = 0; col < map.Columns; col++)
+                {
+                    var rect = new Rectangle(col * TileSize, row * TileSize, TileSize, TileSize);
+                    char tile = map.Grid[row, col];
+                    switch (tile)
+                    {
+                        case '#':
+                            g.FillRectangle(Brushes.Blue, rect);
+                            break;
+
+                        case '.':
+                            DrawSprite(g, coinImage, rect, floorBrush);
+                            break;
+
+                        case 'P':
+                            DrawSprite(g, pacmanImage, rect, floorBrush);
+                            break;
+
+                        case 'G':
+                            DrawSprite(g, greenGhostImage, rect, floorBrush);
+                            break;
+
+                        case 'R':
+                            DrawSprite(g, redGhostImage, rect, floorBrush);
+                            break;
+
+                        case 'O':
+                            DrawSprite(g, orangeGhostImage, rect, floorBrush);
+                            break;
+
+                        case 'Y':
+                            DrawSprite(g, yellowGhostImage, rect, floorBrush);
+                            break;
+
+                        default:
+                            g.FillRectangle(floorBrush, rect);
+                            break;
+                    }
+                }
+            }
+
+            DrawHearts(g);
+        }
+
+        private static void DrawSprite(Graphics g, Image image, Rectangle rect, Brush background)
+        {
+            g.FillRectangle(background, rect);
+            g.DrawImage(image, rect);
+        }
+
+        private void FrameChanged(object? sender, EventArgs e)
+        {
+            if (!IsDisposed && IsHandleCreated)
+            {
+                BeginInvoke(Invalidate);
+            }
+        }
+
+        private string BuildResultMessage(string summary)
+        {
+            if (!hasOpponent || playScene.SecondPlayer == null)
+                return $"{summary}\nĐiểm: {playScene.Player.Score}";
+
+            int playerTwoScore = playScene.SecondPlayer.Score;
+            string result = playScene.Player.Score == playerTwoScore
+                ? "Hai người hòa!"
+                : playScene.Player.Score > playerTwoScore
+                    ? $"{playerOneName} thắng!"
+                    : computerOpponent ? "MÁY thắng!" : "PLAYER 2 thắng!";
+            return $"{summary}\n{playerOneName}: {playScene.Player.Score} điểm\n{opponentName}: {playerTwoScore} điểm\n{result}";
+        }
+
+        private void EndGame(string message, string title)
+        {
+            gameLoop.Stop();
+            int bestScore = Math.Max(playScene.Player.Score, playScene.SecondPlayer?.Score ?? 0);
+            MapBrowserForm.RecordBestScore(Text, bestScore);
+            MessageBox.Show(message, title);
+            Close();
+        }
+
+        private void DrawHearts(Graphics g)
+        {
+            const int size = 24, gap = 6;
+            int x = livesLabel.Right + 10;
+            int y = livesLabel.Top + (livesLabel.Height - size) / 2;
+
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor; // giữ pixel sắc nét
+            g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;                // tránh lệch viền
+
+            for (int i = 0; i < playScene.Player.Lives; i++)
+                g.DrawImage(heartImage, x + i * (size + gap), y, size, size);
+
+            if (playScene.SecondPlayer != null && secondLivesLabel != null)
+            {
+                int secondX = secondLivesLabel.Right + 10;
+                int secondY = secondLivesLabel.Top + (secondLivesLabel.Height - size) / 2;
+                for (int i = 0; i < playScene.SecondPlayer.Lives; i++)
+                    g.DrawImage(heartImage, secondX + i * (size + gap), secondY, size, size);
+            }
+        }
+    }
+}

@@ -11,7 +11,7 @@ namespace WinFormsApp1
         {
             ApplicationConfiguration.Initialize();
             GameFonts.Load();
-            Application.Run(new MapBrowserForm());
+            Application.Run(new LoginForm());
         }
     }
 }

@@ -22,11 +22,13 @@ namespace PacMan.Entities
         public void ResetLives() => Lives = MaxLives;
 
         private readonly Image? sprite;
+        private readonly Color? outlineColor;
         private float _mouthAnimTime;
 
-        public Player(int tileSize, float speed = 150f, Image? sprite = null) : base(tileSize, speed)
+        public Player(int tileSize, float speed = 150f, Image? sprite = null, Color? outlineColor = null) : base(tileSize, speed)
         {
             this.sprite = sprite;
+            this.outlineColor = outlineColor;
         }
 
         public void SetDesiredDirection(int dx, int dy)
@@ -91,6 +93,11 @@ namespace PacMan.Entities
             if (sprite != null)
             {
                 g.DrawImage(sprite, rectangle);
+                if (outlineColor.HasValue)
+                {
+                    using var outline = new Pen(outlineColor.Value, 2);
+                    g.DrawEllipse(outline, RectangleF.Inflate(rectangle, -2, -2));
+                }
             }
             else
             {

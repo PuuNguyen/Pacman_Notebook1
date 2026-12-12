@@ -1,0 +1,251 @@
+﻿using PacMan.Core;
+using PacMan.Entities;
+using PacMan.Strategies;
+using PacMan.Utils;
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using WinFormsApp1;
+
+namespace PacMan.Scenes
+{
+    public class PlayScene : IScene
+    {
+        private readonly Map map;
+        private readonly InputManager input;
+        private readonly Player player;
+        private readonly Player? secondPlayer;
+        private readonly List<Player> players = new();
+        private readonly bool twoPlayerMode;
+        private readonly IReadOnlyDictionary<char, Image> ghostSprites;
+        private readonly Func<char, IGhostMovementStrategy> strategyFactory;
+        private readonly Random random = new();
+        private readonly List<Ghost> ghosts = new();
+        private readonly bool timedChallenge;
+        private readonly float challengeDuration;
+        private float challengeElapsed;
+        private float dotDecayElapsed;
+        private bool timedOut;
+
+        private CollisionSystem? collision;
+        public bool IsGameOver => timedOut || (collision?.IsGameOver ?? false);
+        public bool IsLevelCleared => collision?.IsLevelCleared ?? false;
+        public bool IsDying => collision?.IsDying ?? false;
+        public bool HasTimedOut => timedOut;
+        public float TimeRemaining => timedChallenge ? Math.Max(0f, challengeDuration - challengeElapsed) : 0f;
+        public event Action? Won;
+        public event Action? Lost;
+
+        public Player Player => player;
+        public Player? SecondPlayer => secondPlayer;
+        public IReadOnlyList<Player> Players => players;
+        public IReadOnlyList<Ghost> Ghosts => ghosts;
+
+        public PlayScene(
+            Map map,
+            InputManager input,
+            Image playerImage,
+            IReadOnlyDictionary<char, Image> ghostSprites,
+            Func<char, IGhostMovementStrategy>? strategyFactory = null,
+            int tileSize = 30,
+            bool timedChallenge = false,
+            float challengeDuration = 120f,
+            bool twoPlayerMode = false)
+        {
+            this.map = map ?? throw new ArgumentNullException(nameof(map));
+            this.input = input ?? throw new ArgumentNullException(nameof(input));
+            this.ghostSprites = ghostSprites ?? throw new ArgumentNullException(nameof(ghostSprites));
+            this.strategyFactory = strategyFactory ?? (_ => new RandomGhostMovementStrategy());
+            if (timedChallenge && challengeDuration <= 0f)
+                throw new ArgumentOutOfRangeException(nameof(challengeDuration));
+            this.timedChallenge = timedChallenge;
+            this.challengeDuration = challengeDuration;
+            this.twoPlayerMode = twoPlayerMode;
+            player = new Player(tileSize, sprite: playerImage);
+            players.Add(player);
+            if (twoPlayerMode)
+            {
+                secondPlayer = new Player(tileSize, sprite: playerImage, outlineColor: Color.Cyan);
+                players.Add(secondPlayer);
+            }
+        }
+
+        public void Init()
+        {
+            ghosts.Clear();
+            bool playerFound = false;
+
+            for (int row = 0; row < map.Rows; row++)
+            {
+                for (int column = 0; column < map.Columns; column++)
+                {
+                    if (map.Grid[row, column] == 'P')
+                    {
+                        player.SpawnAt(row, column);
+                        map.Grid[row, column] = '.';
+                        playerFound = true;
+                    }
+                }
+            }
+
+            if (!playerFound)
+                throw new InvalidOperationException("Map không có vị trí bắt đầu 'P'.");
+
+            if (secondPlayer != null)
+            {
+                (int row, int column) secondStart = FindSecondPlayerSpawn();
+                secondPlayer.SpawnAt(secondStart.row, secondStart.column);
+                map.Grid[secondStart.row, secondStart.column] = '.';
+            }
+
+            for (int row = 0; row < map.Rows; row++)
+            {
+                for (int column = 0; column < map.Columns; column++)
+                {
+                    char symbol = map.Grid[row, column];
+                    if (!ghostSprites.TryGetValue(symbol, out Image? sprite))
+                        continue;
+
+                    var ghost = new Ghost(
+                        player.TileSize,
+                        sprite,
+                        strategyFactory(symbol),
+                        random);
+                    ghost.SpawnAt(row, column);
+                    ghost.SetPlayerTarget(player);
+                    ghosts.Add(ghost);
+                    map.Grid[row, column] = '.';
+                }
+            }
+
+            var starts = new List<(int row, int col)> { (player.Row, player.Col) };
+            if (secondPlayer != null)
+                starts.Add((secondPlayer.Row, secondPlayer.Col));
+            collision = new CollisionSystem(map, players, ghosts, random, starts);
+        }
+
+        public void Update(float dt)
+        {
+            if (collision == null || IsGameOver || IsLevelCleared) return;
+
+            if (timedChallenge)
+            {
+                challengeElapsed = Math.Min(challengeDuration, challengeElapsed + dt);
+                if (challengeElapsed >= challengeDuration)
+                {
+                    timedOut = true;
+                    Lost?.Invoke();
+                    return;
+                }
+
+                float difficulty = challengeElapsed / challengeDuration;
+                foreach (Ghost ghost in ghosts)
+                    ghost.Speed = 100f + 120f * difficulty;
+
+                dotDecayElapsed += dt;
+                while (dotDecayElapsed >= 0.4f)
+                {
+                    dotDecayElapsed -= 0.4f;
+                    collision.RemoveRandomCoin();
+                }
+            }
+
+            if (player.Lives > 0 && !collision.IsPlayerDying(player))
+            {
+                var (dx, dy) = input.GetMovementDirection(twoPlayerMode: twoPlayerMode);
+                player.SetDesiredDirection(dx, dy);
+                player.Update(dt, map.Grid);
+            }
+
+            if (secondPlayer is { Lives: > 0 } && !collision.IsPlayerDying(secondPlayer))
+            {
+                var (dx, dy) = input.GetMovementDirection(playerTwo: true, twoPlayerMode: true);
+                secondPlayer.SetDesiredDirection(dx, dy);
+                secondPlayer.Update(dt, map.Grid);
+            }
+
+            foreach (Ghost ghost in ghosts)
+            {
+                Player target = secondPlayer is { Lives: > 0 } && player.Lives > 0 &&
+                    DistanceSquared(ghost, secondPlayer) < DistanceSquared(ghost, player)
+                    ? secondPlayer
+                    : secondPlayer is { Lives: > 0 } && player.Lives <= 0 ? secondPlayer : player;
+                ghost.SetPlayerTarget(target);
+                ghost.Update(dt, map.Grid);
+            }
+
+            collision.Update(dt);
+            if (IsGameOver) Lost?.Invoke();
+            else if (IsLevelCleared) Won?.Invoke();
+        }
+
+        public void Render(Graphics g)
+        {
+            foreach (Player currentPlayer in players)
+            {
+                bool hidePlayer = collision?.IsPlayerDying(currentPlayer) == true && (Environment.TickCount / 150) % 2 == 0;
+                if (!hidePlayer && currentPlayer.Lives > 0)
+                    currentPlayer.Render(g);
+            }
+
+            foreach (Ghost ghost in ghosts)
+                ghost.Render(g);
+        }
+
+        private (int row, int column) FindSecondPlayerSpawn()
+        {
+            var distances = new int[map.Rows, map.Columns];
+            for (int row = 0; row < map.Rows; row++)
+                for (int column = 0; column < map.Columns; column++)
+                    distances[row, column] = -1;
+
+            var queue = new Queue<(int row, int column)>();
+            queue.Enqueue((player.Row, player.Col));
+            distances[player.Row, player.Col] = 0;
+            (int row, int column) best = (-1, -1);
+            int bestDistance = -1;
+            (int row, int column)[] directions = { (0, 1), (1, 0), (0, -1), (-1, 0) };
+
+            while (queue.Count > 0)
+            {
+                var current = queue.Dequeue();
+                char tile = map.Grid[current.row, current.column];
+                if ((current.row != player.Row || current.column != player.Col) &&
+                    tile != '#' && tile is not ('G' or 'R' or 'O' or 'Y') && distances[current.row, current.column] > bestDistance)
+                {
+                    best = current;
+                    bestDistance = distances[current.row, current.column];
+                }
+
+                foreach (var direction in directions)
+                {
+                    int nextRow = current.row + direction.row;
+                    int nextColumn = current.column + direction.column;
+                    if (nextRow < 0 || nextRow >= map.Rows || nextColumn < 0 || nextColumn >= map.Columns ||
+                        distances[nextRow, nextColumn] >= 0 || map.Grid[nextRow, nextColumn] == '#')
+                        continue;
+                    distances[nextRow, nextColumn] = distances[current.row, current.column] + 1;
+                    queue.Enqueue((nextRow, nextColumn));
+                }
+            }
+
+            if (bestDistance < 2)
+                throw new InvalidOperationException("Bản đồ không có đủ không gian để đặt Pac-Man thứ hai.");
+            return best;
+        }
+
+        private static float DistanceSquared(Player playerA, Player playerB)
+        {
+            float dx = playerA.PixelX - playerB.PixelX;
+            float dy = playerA.PixelY - playerB.PixelY;
+            return dx * dx + dy * dy;
+        }
+
+        private static float DistanceSquared(Ghost ghost, Player player)
+        {
+            float dx = ghost.PixelX - player.PixelX;
+            float dy = ghost.PixelY - player.PixelY;
+            return dx * dx + dy * dy;
+        }
+    }
+}

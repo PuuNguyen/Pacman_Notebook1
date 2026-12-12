@@ -22,12 +22,21 @@ namespace PacMan.Core
             return _pressedKeys.Contains(key);
         }
 
-        public (int dx, int dy) GetMovementDirection()
+        public (int dx, int dy) GetMovementDirection(bool playerTwo = false, bool twoPlayerMode = false)
         {
-            if (IsKeyDown(Keys.Up) || IsKeyDown(Keys.W)) return (0, -1);
-            if (IsKeyDown(Keys.Down) || IsKeyDown(Keys.S)) return (0, 1);
-            if (IsKeyDown(Keys.Left) || IsKeyDown(Keys.A)) return (-1, 0);
-            if (IsKeyDown(Keys.Right) || IsKeyDown(Keys.D)) return (1, 0);
+            if (playerTwo)
+            {
+                if (IsKeyDown(Keys.Up)) return (0, -1);
+                if (IsKeyDown(Keys.Down)) return (0, 1);
+                if (IsKeyDown(Keys.Left)) return (-1, 0);
+                if (IsKeyDown(Keys.Right)) return (1, 0);
+                return (0, 0);
+            }
+
+            if (IsKeyDown(Keys.W) || (!twoPlayerMode && IsKeyDown(Keys.Up))) return (0, -1);
+            if (IsKeyDown(Keys.S) || (!twoPlayerMode && IsKeyDown(Keys.Down))) return (0, 1);
+            if (IsKeyDown(Keys.A) || (!twoPlayerMode && IsKeyDown(Keys.Left))) return (-1, 0);
+            if (IsKeyDown(Keys.D) || (!twoPlayerMode && IsKeyDown(Keys.Right))) return (1, 0);
             return (0, 0);
         }
     }

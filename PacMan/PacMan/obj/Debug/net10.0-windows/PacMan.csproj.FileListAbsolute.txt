@@ -58,3 +58,11 @@ C:\Users\Windows\OneDrive\Máy tính\Pacman_Notebook1\PacMan\PacMan\obj\Debug\ne
 C:\Users\Windows\OneDrive\Máy tính\Pacman_Notebook1\PacMan\PacMan\obj\Debug\net10.0-windows\PacMan.genruntimeconfig.cache
 C:\Users\Windows\OneDrive\Máy tính\Pacman_Notebook1\PacMan\PacMan\obj\Debug\net10.0-windows\ref\PacMan.dll
 C:\Users\Windows\OneDrive\Máy tính\Pacman_Notebook1\PacMan\PacMan\obj\Debug\net10.0-windows\PacMan.csproj.Up2Date
+C:\Users\Windows\OneDrive\Máy tính\Pacman_Notebook1\PacMan\PacMan\bin\Debug\net10.0-windows\Asset\Fonts\Pix32.ttf
+C:\Users\Windows\OneDrive\Máy tính\Pacman_Notebook1\PacMan\PacMan\bin\Debug\net10.0-windows\PacMan.runtimeconfig.dev.json
+C:\Users\Windows\AppData\Local\Temp\PacMan-build-check\Asset\Fonts\Pix32.ttf
+C:\Users\Windows\AppData\Local\Temp\PacMan-build-check\PacMan.deps.json
+C:\Users\Windows\AppData\Local\Temp\PacMan-build-check\PacMan.runtimeconfig.json
+C:\Users\Windows\AppData\Local\Temp\PacMan-build-check\PacMan.runtimeconfig.dev.json
+C:\Users\Windows\AppData\Local\Temp\PacMan-build-check\PacMan.dll
+C:\Users\Windows\AppData\Local\Temp\PacMan-build-check\PacMan.pdb
