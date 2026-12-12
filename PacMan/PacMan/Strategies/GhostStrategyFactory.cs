@@ -1,10 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using System.IO;
 
 namespace PacMan.Strategies
 {
-    public class GhostStrategyFactory
+    public static class GhostStrategyFactory
     {
         private const int MaxChaseBots = 4;
 
@@ -25,6 +24,9 @@ namespace PacMan.Strategies
             };
         }
 
+        // ADD MOVEMENT CHO GHOST Ở TỪNG MAP
+
+        // add cho map 1
         private static Func<char, IGhostMovementStrategy>
             CreateMap1Strategy()
         {
@@ -40,32 +42,48 @@ namespace PacMan.Strategies
             };
         }
 
+        // add cho map 2
         private static Func<char, IGhostMovementStrategy>
             CreateMap2Strategy()
         {
-            return _ => new RandomGhostMovementStrategy();
-        }
+            int chaseCount = 0;
 
-        private static Func<char, IGhostMovementStrategy>
-            CreateMap3Strategy()
-        {
             return ghostType => ghostType switch
             {
                 'G' => new RandomGhostMovementStrategy(),
-                'R' => new RandomGhostMovementStrategy(),
-                'O' => new RandomGhostMovementStrategy(),
-                'Y' => new RandomGhostMovementStrategy(),
+                'R' => CreateChaseOrFallback(ref chaseCount, useHybrid: false),
+                'O' => new AmbushGhostMovementStrategy(),
+                'Y' => CreateChaseOrFallback(ref chaseCount, useHybrid: true),
                 _ => new RandomGhostMovementStrategy()
             };
         }
 
+        // add cho map 3
         private static Func<char, IGhostMovementStrategy>
-            CreateMap4Strategy()
+            CreateMap3Strategy()
         {
+            int chaseCount = 0;
+
             return ghostType => ghostType switch
             {
                 'G' => new RandomGhostMovementStrategy(),
-                'R' => new RandomGhostMovementStrategy(),
+                'R' => CreateChaseOrFallback(ref chaseCount, useHybrid: false),
+                'O' => new AmbushGhostMovementStrategy(),
+                'Y' => CreateChaseOrFallback(ref chaseCount, useHybrid: true),
+                _ => new RandomGhostMovementStrategy()
+            };
+        }
+
+        // add cho map 4
+        private static Func<char, IGhostMovementStrategy>
+            CreateMap4Strategy()
+        {
+            int chaseCount = 0;
+
+            return ghostType => ghostType switch
+            {
+                'G' => CreateChaseOrFallback(ref chaseCount, useHybrid: true),
+                'R' => CreateChaseOrFallback(ref chaseCount, useHybrid: false),
                 'O' => new RandomGhostMovementStrategy(),
                 'Y' => new RandomGhostMovementStrategy(),
                 _ => new RandomGhostMovementStrategy()
@@ -75,14 +93,20 @@ namespace PacMan.Strategies
         private static Func<char, IGhostMovementStrategy>
             CreateDefaultStrategy()
         {
-            return ghostType => ghostType switch
-            {
-                'G' => new RandomGhostMovementStrategy(),
-                'R' => new RandomGhostMovementStrategy(),
-                'O' => new RandomGhostMovementStrategy(),
-                'Y' => new RandomGhostMovementStrategy(),
-                _ => new RandomGhostMovementStrategy()
-            };
+            return _ => new RandomGhostMovementStrategy();
+        }
+
+        private static IGhostMovementStrategy CreateChaseOrFallback(
+            ref int chaseCount,
+            bool useHybrid)
+        {
+            if (chaseCount >= MaxChaseBots)
+                return new RandomGhostMovementStrategy();
+
+            int slot = chaseCount++;
+            return useHybrid
+                ? new HybridChaseGhostMovementStrategy()
+                : new ChaseDFSGhostMovementStrategy(slot);
         }
     }
 }

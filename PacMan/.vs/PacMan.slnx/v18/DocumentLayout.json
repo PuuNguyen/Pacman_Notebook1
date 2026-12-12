@@ -3,12 +3,12 @@
   "WorkspaceRootPath": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\strategies\\hybridchaseghostmovementstrategy.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\strategies\\hybridchaseghostmovementstrategy.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\strategies\\ghoststrategyfactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\strategies\\ghoststrategyfactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\strategies\\hybridchaseghostmovementstrategy.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\strategies\\hybridchaseghostmovementstrategy.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\strategies\\ghostmovementhelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -101,7 +101,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 239,
-          "SelectedChildIndex": 4,
+          "SelectedChildIndex": 8,
           "Children": [
             {
               "$type": "Bookmark",
@@ -121,7 +121,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
               "Title": "HybridChaseGhostMovementStrategy.cs",
               "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Strategies\\HybridChaseGhostMovementStrategy.cs",
               "RelativeDocumentMoniker": "PacMan\\Strategies\\HybridChaseGhostMovementStrategy.cs",
@@ -142,8 +142,7 @@
               "RelativeToolTip": "PacMan\\Strategies\\GhostMovementHelper.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAMUAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-12T07:55:12.98Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-12T07:55:12.98Z"
             },
             {
               "$type": "Document",
@@ -155,8 +154,7 @@
               "RelativeToolTip": "PacMan\\Strategies\\ChaseDFSGhostMovementStrategy.cs",
               "ViewState": "AgIAAAYAAAAAAAAAAAA3wLgAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-12T07:55:06.234Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-12T07:55:06.234Z"
             },
             {
               "$type": "Document",
@@ -168,18 +166,17 @@
               "RelativeToolTip": "PacMan\\Strategies\\AmbushGhostMovementStrategy.cs",
               "ViewState": "AgIAAAoAAAAAAAAAAAAgwDsAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-12T07:54:56.07Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-12T07:54:56.07Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 0,
               "Title": "GhostStrategyFactory.cs",
               "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Strategies\\GhostStrategyFactory.cs",
               "RelativeDocumentMoniker": "PacMan\\Strategies\\GhostStrategyFactory.cs",
               "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Strategies\\GhostStrategyFactory.cs",
               "RelativeToolTip": "PacMan\\Strategies\\GhostStrategyFactory.cs",
-              "ViewState": "AgIAAAsAAAAAAAAAAAAQwFUAAAAJAAAAAAAAAA==",
+              "ViewState": "AgIAAFYAAAAAAAAAAADwv2gAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-12T07:39:05.584Z",
               "EditorCaption": ""
