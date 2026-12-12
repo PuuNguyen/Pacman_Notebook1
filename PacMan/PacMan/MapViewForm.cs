@@ -72,21 +72,13 @@ namespace WinFormsApp1
             };
 
             // Áp movement vào ghost (hiện tại tạm áp vào map 1)
-            Func<char, IGhostMovementStrategy> strategyFactory;
-            if (title.Contains("Map1", StringComparison.OrdinalIgnoreCase))
-            {
-                strategyFactory = _ => new RandomGhostMovementStrategy();
-            }
-            else
-            {
-                // Tạm thời các map khác cũng dùng random
-                strategyFactory = _ => new RandomGhostMovementStrategy();
-            }
+            Func<char, IGhostMovementStrategy> strategyFactory =
+    GhostStrategyFactory.CreateForMap(title);
             playScene = new PlayScene(
-                map,
-                input,
-                pacmanImage,
-                ghostSprites,
+                map: map,
+                input: input,
+                playerImage: pacmanImage,
+                ghostSprites: ghostSprites,
                 strategyFactory: strategyFactory,
                 tileSize: TileSize,
                 timedChallenge: timedChallenge,
