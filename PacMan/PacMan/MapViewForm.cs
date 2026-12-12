@@ -11,6 +11,7 @@ namespace WinFormsApp1
     public class MapViewForm : Form
     {
         private const int TileSize = 30;
+        private readonly bool fogMode;
         private readonly Map map;
         private readonly MemoryStream pacmanStream;
         private readonly Image pacmanImage;
@@ -46,6 +47,8 @@ namespace WinFormsApp1
             computerOpponent = gameMode == GameMode.PlayerVersusComputer;
             this.playerOneName = playerOneName;
             input = new InputManager();
+            fogMode = string.Equals(
+                Path.GetFileNameWithoutExtension(title), "Map3", StringComparison.OrdinalIgnoreCase);
             timedChallenge = string.Equals(
                 Path.GetFileNameWithoutExtension(title), "Map2", StringComparison.OrdinalIgnoreCase);
 
@@ -85,8 +88,7 @@ namespace WinFormsApp1
                 challengeDuration: 60f,
                 twoPlayerMode: hasOpponent,
                 computerOpponent: computerOpponent,
-                fogMode: string.Equals(
-                    Path.GetFileNameWithoutExtension(title), "Map3", StringComparison.OrdinalIgnoreCase));
+                fogMode: fogMode);
 
             scoreLabel = new Label
             {
@@ -263,7 +265,7 @@ namespace WinFormsApp1
                             DrawSprite(g, coinImage, rect, floorBrush);
                             break;
 
-                        case 'L':
+                        case 'S' when fogMode:
                             g.FillRectangle(floorBrush, rect);
                             DrawLightOrb(g, rect);
                             break;

@@ -8,29 +8,29 @@ namespace PacMan.Core
 
     /// <summary>
     /// Sương mù: xem toàn map -> tối dần từ ngoài vào -> chỉ còn vùng sáng quanh Pacman.
-    /// Ăn viên ánh sáng ('L') thì vùng sáng nở ra rồi từ từ co lại.
+    /// Ăn viên S thì vùng sáng được mở rộng trong BoostDuration giây.
     /// </summary>
     public class FogOfWar
     {
         // ===== Chỉnh độ khó tại đây =====
-        private const float PreviewTime = 4f;     // giây xem toàn map để ghi nhớ
-        private const float CloseTime = 5f;       // giây để sương mù thu từ ngoài vào
-        private const float SoftEdge = 0.30f;     // độ mờ của viền (0..1)
-        private const float MinRadiusTiles = 3f;  // bán kính vùng sáng nhỏ nhất (ô)
-        private const float OrbBonusTiles = 4f;   // mỗi viên sáng nở thêm (ô)
-        private const float DecayTilesPerSec = 0.8f; // tốc độ co lại sau khi ăn viên (ô/giây)
-        private const float GrowTilesPerSec = 12f;   // tốc độ nở khi ăn viên (ô/giây)
+        private const float PreviewTime = 4f;        // giây xem toàn map để ghi nhớ
+        private const float CloseTime = 5f;          // giây để sương mù thu từ ngoài vào
+        private const float SoftEdge = 0.30f;        // độ mờ của viền (0..1)
+        private const float MinRadiusTiles = 4f;     // bán kính vùng sáng bình thường (ô)
+        private const float BoostRadiusTiles = 9f;   // bán kính khi đang mở rộng (ô)
+        private const float BoostDuration = 3f;      // thời gian mở rộng (giây)
+        private const float GrowTilesPerSec = 12f;   // tốc độ nở ra (ô/giây)
+        private const float ShrinkTilesPerSec = 6f;  // tốc độ co lại (ô/giây)
 
         private readonly float minRadius;
-        private readonly float orbBonus;
-        private readonly float decaySpeed;
+        private readonly float boostRadius;
         private readonly float growSpeed;
+        private readonly float shrinkSpeed;
 
         private float timer;
         private float radius;
-        private float maxRadius;
         private float closeSpeed;
-        private float pendingLight;
+        private float boostTimer;
 
         public FogState State { get; private set; }
         public float PreviewRemaining => Math.Max(0f, PreviewTime - timer);
@@ -38,9 +38,9 @@ namespace PacMan.Core
         public FogOfWar(int tileSize)
         {
             minRadius = tileSize * MinRadiusTiles;
-            orbBonus = tileSize * OrbBonusTiles;
-            decaySpeed = tileSize * DecayTilesPerSec;
+            boostRadius = tileSize * BoostRadiusTiles;
             growSpeed = tileSize * GrowTilesPerSec;
+            shrinkSpeed = tileSize * ShrinkTilesPerSec;
             Reset();
         }
 
@@ -48,11 +48,12 @@ namespace PacMan.Core
         {
             State = FogState.Preview;
             timer = 0f;
-            pendingLight = 0f;
+            boostTimer = 0f;
             radius = 0f;
         }
 
-        public void CollectLight() => pendingLight += orbBonus;
+        /// <summary>Gọi khi Pacman ăn viên S: mở rộng vùng sáng BoostDuration giây.</summary>
+        public void CollectLight() => boostTimer = BoostDuration;
 
         /// <param name="center">Tâm Pacman (pixel)</param>
         /// <param name="map">Hình chữ nhật bao toàn bộ map (pixel)</param>
@@ -66,25 +67,30 @@ namespace PacMan.Core
                 // Vòng tròn đủ lớn để phủ hết map (kể cả viền mờ) lúc bắt đầu thu
                 float dx = Math.Max(center.X - map.Left, map.Right - center.X);
                 float dy = Math.Max(center.Y - map.Top, map.Bottom - center.Y);
-                maxRadius = MathF.Sqrt(dx * dx + dy * dy) / (1f - SoftEdge);
-                maxRadius = Math.Max(maxRadius, minRadius + 1f);
+                float maxRadius = MathF.Sqrt(dx * dx + dy * dy) / (1f - SoftEdge);
+                maxRadius = Math.Max(maxRadius, boostRadius + 1f);
                 radius = maxRadius;
                 closeSpeed = (maxRadius - minRadius) / CloseTime;
                 State = FogState.Closing;
                 return;
             }
 
-            if (pendingLight > 0f)
+            if (boostTimer > 0f) boostTimer = Math.Max(0f, boostTimer - dt);
+            bool boosted = boostTimer > 0f;
+
+            if (State == FogState.Closing)
             {
-                float step = Math.Min(pendingLight, growSpeed * dt);
-                pendingLight -= step;
-                radius = Math.Min(radius + step, maxRadius);
+                // Đang ăn S thì sương mù tạm dừng thu
+                if (!boosted)
+                    radius = Math.Max(minRadius, radius - closeSpeed * dt);
+                if (radius <= minRadius) State = FogState.Playing;
                 return;
             }
 
-            float speed = State == FogState.Closing ? closeSpeed : decaySpeed;
-            radius = Math.Max(minRadius, radius - speed * dt);
-            if (radius <= minRadius) State = FogState.Playing;
+            // Playing: nở/co về bán kính mục tiêu
+            float target = boosted ? boostRadius : minRadius;
+            if (radius < target) radius = Math.Min(target, radius + growSpeed * dt);
+            else if (radius > target) radius = Math.Max(target, radius - shrinkSpeed * dt);
         }
 
         /// <summary>Vẽ sau cùng (sau map, ma, Pacman).</summary>

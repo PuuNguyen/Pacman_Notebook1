@@ -139,6 +139,7 @@ namespace PacMan.Scenes
             if (fog != null)
             {
                 fog.Reset();
+                collision.LightMode = true;
                 collision.LightCollected += fog.CollectLight;
             }
         }
