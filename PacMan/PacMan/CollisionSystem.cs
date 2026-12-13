@@ -18,6 +18,9 @@ namespace PacMan.Utils
 
         public bool IsDying => IsPlayerDying(players[0]);
 
+        public event Action? LightCollected;
+        public bool LightMode { get; set; }
+
         public bool IsGameOver { get; private set; }
         public bool IsLevelCleared { get; private set; }
 
@@ -115,7 +118,10 @@ namespace PacMan.Utils
             {
                 map.Grid[player.Row, player.Col] = ' ';
                 player.Score += 50;
-                player.ActivatePowerMode();
+                if (LightMode)
+                    LightCollected?.Invoke();   // màn fog: S mở rộng vùng sáng
+                else
+                    player.ActivatePowerMode();
             }
         }
 
