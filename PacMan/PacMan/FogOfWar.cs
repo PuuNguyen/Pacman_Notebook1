@@ -15,12 +15,12 @@ namespace PacMan.Core
         // ===== Chỉnh độ khó tại đây =====
         private const float PreviewTime = 4f;        // giây xem toàn map để ghi nhớ
         private const float CloseTime = 5f;          // giây để sương mù thu từ ngoài vào
-        private const float SoftEdge = 0.30f;        // độ mờ của viền (0..1)
-        private const float MinRadiusTiles = 4f;     // bán kính vùng sáng bình thường (ô)
-        private const float BoostRadiusTiles = 9f;   // bán kính khi đang mở rộng (ô)
-        private const float BoostDuration = 3f;      // thời gian mở rộng (giây)
-        private const float GrowTilesPerSec = 12f;   // tốc độ nở ra (ô/giây)
-        private const float ShrinkTilesPerSec = 6f;  // tốc độ co lại (ô/giây)
+        private const float SoftEdge = 0.30f;        // độ mờ của viền
+        private const float MinRadiusTiles = 4f;     // bán kính vùng sáng bình thường
+        private const float BoostRadiusTiles = 9f;   // bán kính khi đang mở rộng
+        private const float BoostDuration = 3f;      // thời gian mở rộng
+        private const float GrowTilesPerSec = 12f;   // tốc độ nở ra
+        private const float ShrinkTilesPerSec = 6f;  // tốc độ co lại
 
         private readonly float minRadius;
         private readonly float boostRadius;
@@ -136,13 +136,13 @@ namespace PacMan.Core
             if (State != FogState.Preview) return;
 
             string text = $"GHI NHỚ BẢN ĐỒ!  {Math.Ceiling(PreviewRemaining):0}";
-            using var font = new Font("Consolas", 14, FontStyle.Bold);
+            //using var font = new Font("Consolas", 14, FontStyle.Bold);
             using var back = new SolidBrush(Color.FromArgb(170, 0, 0, 0));
-            SizeF size = g.MeasureString(text, font);
+            SizeF size = g.MeasureString(text, GameFonts.Hud);
             var box = new RectangleF(map.Left + (map.Width - size.Width) / 2 - 10, map.Top + 6,
                                      size.Width + 20, size.Height + 6);
             g.FillRectangle(back, box);
-            g.DrawString(text, font, Brushes.Gold, box.Left + 10, box.Top + 3);
+            g.DrawString(text, GameFonts.Hud, Brushes.Gold, box.Left + 10, box.Top + 3);
         }
     }
 }
