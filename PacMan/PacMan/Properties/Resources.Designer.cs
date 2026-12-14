@@ -63,6 +63,16 @@ namespace PacMan.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Byte[].
         /// </summary>
+        internal static byte[] BossGhost {
+            get {
+                object obj = ResourceManager.GetObject("BossGhost", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Byte[].
+        /// </summary>
         internal static byte[] Coin {
             get {
                 object obj = ResourceManager.GetObject("Coin", resourceCulture);
@@ -116,6 +126,16 @@ namespace PacMan.Properties {
         internal static byte[] RedGhost {
             get {
                 object obj = ResourceManager.GetObject("RedGhost", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Byte[].
+        /// </summary>
+        internal static byte[] WhiteGhost {
+            get {
+                object obj = ResourceManager.GetObject("WhiteGhost", resourceCulture);
                 return ((byte[])(obj));
             }
         }

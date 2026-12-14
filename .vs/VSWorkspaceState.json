@@ -2,8 +2,9 @@
   "ExpandedNodes": [
     "",
     "\\PacMan",
-    "\\PacMan\\PacMan"
+    "\\PacMan\\PacMan",
+    "\\PacMan\\PacMan\\Strategies"
   ],
-  "SelectedNode": "\\PacMan\\PacMan\\MapViewForm.cs",
+  "SelectedNode": "\\PacMan\\PacMan\\Strategies\\GhostStrategyFactory.cs",
   "PreviewInSolutionExplorer": false
 }

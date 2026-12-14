@@ -1,9 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using PacMan.Entities;
-using WinFormsApp1;
+using PacMan.Maps;
 
-namespace PacMan.Utils
+namespace PacMan.Entities
 {
     internal class CollisionSystem
     {

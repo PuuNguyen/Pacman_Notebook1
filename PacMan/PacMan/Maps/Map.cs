@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace WinFormsApp1
+namespace PacMan.Maps
 {
     public class Map
     {

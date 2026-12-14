@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using PacMan.Core;
 using PacMan.Scenes;
 using PacMan.Strategies;
+using PacMan.Maps;
 
 namespace WinFormsApp1
 {
@@ -23,6 +24,10 @@ namespace WinFormsApp1
         private readonly Image yellowGhostImage;
         private readonly MemoryStream orangeGhostStream;
         private readonly Image orangeGhostImage;
+        private readonly MemoryStream whiteGhostStream;
+        private readonly Image whiteGhostImage;
+        private readonly MemoryStream bossGhostStream;
+        private readonly Image bossGhostImage;
         private readonly MemoryStream coinStream;
         private readonly Image coinImage;
         private readonly InputManager input;
@@ -62,6 +67,10 @@ namespace WinFormsApp1
             yellowGhostImage = Image.FromStream(yellowGhostStream);
             orangeGhostStream = new MemoryStream(global::PacMan.Properties.Resources.OrangeGhost);
             orangeGhostImage = Image.FromStream(orangeGhostStream);
+            whiteGhostStream = new MemoryStream(global::PacMan.Properties.Resources.WhiteGhost);
+            whiteGhostImage = Image.FromStream(whiteGhostStream);
+            bossGhostStream = new MemoryStream(global::PacMan.Properties.Resources.BossGhost);
+            bossGhostImage = Image.FromStream(bossGhostStream);
             coinStream = new MemoryStream(global::PacMan.Properties.Resources.Coin);
             coinImage = Image.FromStream(coinStream);
             heartImage = global::PacMan.Properties.Resources.heart;
@@ -71,7 +80,9 @@ namespace WinFormsApp1
                 ['G'] = greenGhostImage,
                 ['R'] = redGhostImage,
                 ['O'] = orangeGhostImage,
-                ['Y'] = yellowGhostImage
+                ['Y'] = yellowGhostImage,
+                ['B'] = bossGhostImage,
+                ['W'] = whiteGhostImage
             };
 
             // Áp movement vào ghost (hiện tại tạm áp vào map 1)
@@ -186,6 +197,8 @@ namespace WinFormsApp1
             ImageAnimator.Animate(yellowGhostImage, FrameChanged);
             ImageAnimator.Animate(orangeGhostImage, FrameChanged);
             ImageAnimator.Animate(redGhostImage, FrameChanged);
+            ImageAnimator.Animate(bossGhostImage, FrameChanged);
+            ImageAnimator.Animate(whiteGhostImage, FrameChanged);
             ImageAnimator.Animate(coinImage, FrameChanged);
             FormClosed += (s, e) =>
             {
@@ -196,6 +209,8 @@ namespace WinFormsApp1
                 ImageAnimator.StopAnimate(orangeGhostImage, FrameChanged);
                 ImageAnimator.StopAnimate(redGhostImage, FrameChanged);
                 ImageAnimator.StopAnimate(coinImage, FrameChanged);
+                ImageAnimator.StopAnimate(bossGhostImage, FrameChanged);
+                ImageAnimator.StopAnimate(whiteGhostImage, FrameChanged);
                 pacmanImage.Dispose();
                 pacmanStream.Dispose();
                 greenGhostImage.Dispose();
@@ -208,6 +223,10 @@ namespace WinFormsApp1
                 orangeGhostStream.Dispose();
                 coinImage.Dispose();
                 coinStream.Dispose();
+                bossGhostImage.Dispose();
+                bossGhostStream.Dispose();
+                whiteGhostImage.Dispose();
+                whiteGhostStream.Dispose();
             };
 
         }
@@ -247,6 +266,8 @@ namespace WinFormsApp1
             ImageAnimator.UpdateFrames(yellowGhostImage);
             ImageAnimator.UpdateFrames(orangeGhostImage);
             ImageAnimator.UpdateFrames(coinImage);
+            ImageAnimator.UpdateFrames(bossGhostImage);
+            ImageAnimator.UpdateFrames(whiteGhostImage);
             using var floorBrush = new SolidBrush(Color.Black);
 
             for (int row = 0; row < map.Rows; row++)
@@ -288,6 +309,14 @@ namespace WinFormsApp1
 
                         case 'Y':
                             DrawSprite(g, yellowGhostImage, rect, floorBrush);
+                            break;
+
+                        case 'B':
+                            DrawSprite(g, bossGhostImage, rect, floorBrush);
+                            break;
+
+                        case 'W':
+                            DrawSprite(g, whiteGhostImage, rect, floorBrush);
                             break;
 
                         default:

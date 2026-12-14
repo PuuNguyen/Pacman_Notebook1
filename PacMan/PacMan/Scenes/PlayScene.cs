@@ -1,11 +1,11 @@
 ﻿using PacMan.Core;
 using PacMan.Entities;
+using PacMan.GameModes;
+using PacMan.Maps;
 using PacMan.Strategies;
-using PacMan.Utils;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using WinFormsApp1;
 
 namespace PacMan.Scenes
 {

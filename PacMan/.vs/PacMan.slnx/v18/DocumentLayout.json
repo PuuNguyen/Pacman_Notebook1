@@ -1,97 +1,18 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\",
+  "WorkspaceRootPath": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n 1\\Pacman_Notebook1_2\\PacMan\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\strategies\\ghoststrategyfactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\strategies\\ghoststrategyfactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\strategies\\hybridchaseghostmovementstrategy.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\strategies\\hybridchaseghostmovementstrategy.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\strategies\\ghostmovementhelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\strategies\\ghostmovementhelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\strategies\\chasedfsghostmovementstrategy.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\strategies\\chasedfsghostmovementstrategy.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\strategies\\ambushghostmovementstrategy.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\strategies\\ambushghostmovementstrategy.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\mapviewform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n 1\\pacman_notebook1_2\\pacman\\pacman\\mapviewform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\mapviewform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\mapbrowserform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\mapbrowserform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\collisionsystem.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\collisionsystem.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\gamemode.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\gamemode.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\entities\\player.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\entities\\player.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\loginform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\loginform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\accountstore.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\accountstore.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\core\\inputmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\core\\inputmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\scenes\\playscene.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\scenes\\playscene.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\core\\gameloop.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\core\\gameloop.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\properties\\resources.resx||{81828910-B8B3-4D2B-99A3-067027C180C1}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\properties\\resources.resx||{81828910-B8B3-4D2B-99A3-067027C180C1}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\pacman.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|",
+      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n 1\\pacman_notebook1_2\\pacman\\pacman\\pacman.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|",
       "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\pacman.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\pacman\\mapbrowserform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\mapbrowserform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\pacman\\mapviewform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\mapviewform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\gamefont.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\gamefont.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n\\pacman_notebook1\\pacman\\pacman\\map.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\map.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Windows\\OneDrive\\M\u00E1y t\u00EDnh\\Pacman_Notebook1\\PacMan\\PacMan\\Rendering\\GameMapRenderer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n 1\\pacman_notebook1_2\\pacman\\pacman\\maps\\map4.txt||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\maps\\map4.txt||{8B382828-6202-11D1-8870-0000F87579D2}"
     }
   ],
   "DocumentGroupContainers": [
@@ -101,7 +22,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 239,
-          "SelectedChildIndex": 8,
+          "SelectedChildIndex": 5,
           "Children": [
             {
               "$type": "Bookmark",
@@ -121,278 +42,41 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "HybridChaseGhostMovementStrategy.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Strategies\\HybridChaseGhostMovementStrategy.cs",
-              "RelativeDocumentMoniker": "PacMan\\Strategies\\HybridChaseGhostMovementStrategy.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Strategies\\HybridChaseGhostMovementStrategy.cs",
-              "RelativeToolTip": "PacMan\\Strategies\\HybridChaseGhostMovementStrategy.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAaAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-12T07:55:20.78Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
               "DocumentIndex": 2,
-              "Title": "GhostMovementHelper.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Strategies\\GhostMovementHelper.cs",
-              "RelativeDocumentMoniker": "PacMan\\Strategies\\GhostMovementHelper.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Strategies\\GhostMovementHelper.cs",
-              "RelativeToolTip": "PacMan\\Strategies\\GhostMovementHelper.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAMUAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-12T07:55:12.98Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "ChaseDFSGhostMovementStrategy.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Strategies\\ChaseDFSGhostMovementStrategy.cs",
-              "RelativeDocumentMoniker": "PacMan\\Strategies\\ChaseDFSGhostMovementStrategy.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Strategies\\ChaseDFSGhostMovementStrategy.cs",
-              "RelativeToolTip": "PacMan\\Strategies\\ChaseDFSGhostMovementStrategy.cs",
-              "ViewState": "AgIAAAYAAAAAAAAAAAA3wLgAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-12T07:55:06.234Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "AmbushGhostMovementStrategy.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Strategies\\AmbushGhostMovementStrategy.cs",
-              "RelativeDocumentMoniker": "PacMan\\Strategies\\AmbushGhostMovementStrategy.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Strategies\\AmbushGhostMovementStrategy.cs",
-              "RelativeToolTip": "PacMan\\Strategies\\AmbushGhostMovementStrategy.cs",
-              "ViewState": "AgIAAAoAAAAAAAAAAAAgwDsAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-12T07:54:56.07Z"
+              "Title": "Map4.txt",
+              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n 1\\Pacman_Notebook1_2\\PacMan\\PacMan\\Maps\\Map4.txt",
+              "RelativeDocumentMoniker": "PacMan\\Maps\\Map4.txt",
+              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n 1\\Pacman_Notebook1_2\\PacMan\\PacMan\\Maps\\Map4.txt",
+              "RelativeToolTip": "PacMan\\Maps\\Map4.txt",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAXAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
+              "WhenOpened": "2026-12-14T01:27:01.463Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "GhostStrategyFactory.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Strategies\\GhostStrategyFactory.cs",
-              "RelativeDocumentMoniker": "PacMan\\Strategies\\GhostStrategyFactory.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Strategies\\GhostStrategyFactory.cs",
-              "RelativeToolTip": "PacMan\\Strategies\\GhostStrategyFactory.cs",
-              "ViewState": "AgIAAFYAAAAAAAAAAADwv2gAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-12T07:39:05.584Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 8,
-              "Title": "GameMode.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\GameMode.cs",
-              "RelativeDocumentMoniker": "PacMan\\GameMode.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\GameMode.cs",
-              "RelativeToolTip": "PacMan\\GameMode.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-12T05:33:22.925Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "MapBrowserForm.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\MapBrowserForm.cs",
-              "RelativeDocumentMoniker": "PacMan\\MapBrowserForm.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\MapBrowserForm.cs",
-              "RelativeToolTip": "PacMan\\MapBrowserForm.cs",
-              "ViewState": "AgIAAD0AAAAAAAAAAAAgwAwAAAARAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-27T18:40:26.405Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 9,
-              "Title": "Player.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Entities\\Player.cs",
-              "RelativeDocumentMoniker": "PacMan\\Entities\\Player.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Entities\\Player.cs",
-              "RelativeToolTip": "PacMan\\Entities\\Player.cs",
-              "ViewState": "AgIAABUAAAAAAAAAAAAiwAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-12T04:43:21.599Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 5,
               "Title": "MapViewForm.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\MapViewForm.cs",
+              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n 1\\Pacman_Notebook1_2\\PacMan\\PacMan\\MapViewForm.cs",
               "RelativeDocumentMoniker": "PacMan\\MapViewForm.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\MapViewForm.cs",
+              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n 1\\Pacman_Notebook1_2\\PacMan\\PacMan\\MapViewForm.cs",
               "RelativeToolTip": "PacMan\\MapViewForm.cs",
-              "ViewState": "AgIAAEUAAAAAAAAAAAAowFgAAAAiAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAL0AAAA2AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-27T18:42:26.26Z",
+              "WhenOpened": "2026-12-14T01:22:10.838Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
-              "Title": "CollisionSystem.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\CollisionSystem.cs",
-              "RelativeDocumentMoniker": "PacMan\\CollisionSystem.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\CollisionSystem.cs",
-              "RelativeToolTip": "PacMan\\CollisionSystem.cs",
-              "ViewState": "AgIAAAsAAAAAAAAAAAAIwAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-11T17:23:38.029Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 11,
-              "Title": "AccountStore.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\AccountStore.cs",
-              "RelativeDocumentMoniker": "PacMan\\AccountStore.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\AccountStore.cs",
-              "RelativeToolTip": "PacMan\\AccountStore.cs",
-              "ViewState": "AgIAAEQAAAAAAAAAAAAewFoAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-12T04:37:49.459Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 10,
-              "Title": "LoginForm.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\LoginForm.cs",
-              "RelativeDocumentMoniker": "PacMan\\LoginForm.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\LoginForm.cs",
-              "RelativeToolTip": "PacMan\\LoginForm.cs",
-              "ViewState": "AgIAABMAAAAAAAAAAAAkwBYAAAAkAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-12T04:37:49.277Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 12,
-              "Title": "InputManager.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Core\\InputManager.cs",
-              "RelativeDocumentMoniker": "PacMan\\Core\\InputManager.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Core\\InputManager.cs",
-              "RelativeToolTip": "PacMan\\Core\\InputManager.cs",
-              "ViewState": "AgIAAA0AAAAAAAAAAAAMwAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-11T17:47:45.552Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 13,
-              "Title": "Program.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Program.cs",
-              "RelativeDocumentMoniker": "PacMan\\Program.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Program.cs",
-              "RelativeToolTip": "PacMan\\Program.cs",
-              "ViewState": "AgIAAAIAAAAAAAAAAAAMwAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-11T17:31:52.294Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 14,
-              "Title": "PlayScene.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Scenes\\PlayScene.cs",
-              "RelativeDocumentMoniker": "PacMan\\Scenes\\PlayScene.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Scenes\\PlayScene.cs",
-              "RelativeToolTip": "PacMan\\Scenes\\PlayScene.cs",
-              "ViewState": "AgIAAJIAAAAAAAAAAAAewNEAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-27T18:34:17.912Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 15,
-              "Title": "GameLoop.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Core\\GameLoop.cs",
-              "RelativeDocumentMoniker": "PacMan\\Core\\GameLoop.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Core\\GameLoop.cs",
-              "RelativeToolTip": "PacMan\\Core\\GameLoop.cs",
-              "ViewState": "AgIAABMAAAAAAAAAAAAwwA4AAAAjAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-26T12:14:11.736Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 17,
+              "DocumentIndex": 1,
               "Title": "PacMan",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\PacMan.csproj",
+              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n 1\\Pacman_Notebook1_2\\PacMan\\PacMan\\PacMan.csproj",
               "RelativeDocumentMoniker": "PacMan\\PacMan.csproj",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\PacMan.csproj",
+              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n 1\\Pacman_Notebook1_2\\PacMan\\PacMan\\PacMan.csproj",
               "RelativeToolTip": "PacMan\\PacMan.csproj",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2026-12-11T17:48:14.592Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 18,
-              "Title": "MapBrowserForm.cs [Design]",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\MapBrowserForm.cs",
-              "RelativeDocumentMoniker": "PacMan\\MapBrowserForm.cs",
-              "ToolTip": "C:\\Users\\Windows\\OneDrive\\M\u00E1y t\u00EDnh\\Pacman_Notebook1\\PacMan\\PacMan\\MapBrowserForm.cs [Design]",
-              "RelativeToolTip": "..\\..\\..\\..\\..\\Windows\\OneDrive\\M\u00E1y t\u00EDnh\\Pacman_Notebook1\\PacMan\\PacMan\\MapBrowserForm.cs [Design]",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-11T17:23:53.402Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 16,
-              "Title": "Resources.resx",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Properties\\Resources.resx",
-              "RelativeDocumentMoniker": "PacMan\\Properties\\Resources.resx",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Properties\\Resources.resx",
-              "RelativeToolTip": "PacMan\\Properties\\Resources.resx",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001005|",
-              "WhenOpened": "2026-12-11T17:48:19.556Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 19,
-              "Title": "MapViewForm.cs [Design]",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\MapViewForm.cs",
-              "RelativeDocumentMoniker": "PacMan\\MapViewForm.cs",
-              "ToolTip": "C:\\Users\\Windows\\OneDrive\\M\u00E1y t\u00EDnh\\Pacman_Notebook1\\PacMan\\PacMan\\MapViewForm.cs [Design]",
-              "RelativeToolTip": "..\\..\\..\\..\\..\\Windows\\OneDrive\\M\u00E1y t\u00EDnh\\Pacman_Notebook1\\PacMan\\PacMan\\MapViewForm.cs [Design]",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-11T17:23:43.468Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 20,
-              "Title": "GameFont.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\GameFont.cs",
-              "RelativeDocumentMoniker": "PacMan\\GameFont.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\GameFont.cs",
-              "RelativeToolTip": "PacMan\\GameFont.cs",
-              "ViewState": "AgIAAAoAAAAAAAAAAAAQwAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-11T17:23:56.34Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 21,
-              "Title": "Map.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Map.cs",
-              "RelativeDocumentMoniker": "PacMan\\Map.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n\\Pacman_Notebook1\\PacMan\\PacMan\\Map.cs",
-              "RelativeToolTip": "PacMan\\Map.cs",
-              "ViewState": "AgIAABMAAAAAAAAAAAAkwAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-11T17:23:26.798Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 22,
-              "Title": "GameMapRenderer.cs",
-              "DocumentMoniker": "C:\\Users\\Windows\\OneDrive\\M\u00E1y t\u00EDnh\\Pacman_Notebook1\\PacMan\\PacMan\\Rendering\\GameMapRenderer.cs",
-              "RelativeDocumentMoniker": "..\\..\\..\\..\\..\\Windows\\OneDrive\\M\u00E1y t\u00EDnh\\Pacman_Notebook1\\PacMan\\PacMan\\Rendering\\GameMapRenderer.cs",
-              "ToolTip": "C:\\Users\\Windows\\OneDrive\\M\u00E1y t\u00EDnh\\Pacman_Notebook1\\PacMan\\PacMan\\Rendering\\GameMapRenderer.cs",
-              "RelativeToolTip": "..\\..\\..\\..\\..\\Windows\\OneDrive\\M\u00E1y t\u00EDnh\\Pacman_Notebook1\\PacMan\\PacMan\\Rendering\\GameMapRenderer.cs",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-27T18:33:56.956Z"
+              "WhenOpened": "2026-12-14T01:20:47.998Z",
+              "EditorCaption": ""
             }
           ]
         },
