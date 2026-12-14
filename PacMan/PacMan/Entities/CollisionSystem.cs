@@ -1,9 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using PacMan.Entities;
-using WinFormsApp1;
+using PacMan.Maps;
 
-namespace PacMan.Utils
+namespace PacMan.Entities
 {
     internal class CollisionSystem
     {
@@ -70,6 +69,9 @@ namespace PacMan.Utils
                 EatItem(player);
                 foreach (Ghost ghost in ghosts)
                 {
+                    if (ghost.IsDefeated)
+                        continue;
+
                     if (!Hit(player, ghost))
                         continue;
                     OnHitGhost(player, ghost, playerIndex);
@@ -114,6 +116,12 @@ namespace PacMan.Utils
                 player.Score += 10;
                 if (--dotsRemaining <= 0) IsLevelCleared = true;
             }
+            else if (tile == 'A')
+            {
+                map.Grid[player.Row, player.Col] = ' ';
+                player.Score += 100;
+                player.ActivatePowerMode();
+            }
             else if (tile == 'S')
             {
                 map.Grid[player.Row, player.Col] = ' ';
@@ -138,7 +146,12 @@ namespace PacMan.Utils
             {
                 player.Heal();
                 player.Score += 200;
-                Respawn(ghost, player);
+                if (ghost.IsBossMinion)
+                    ghost.Defeat();
+                else if (ghost.IsBoss)
+                    ghost.Stun(1.5f);
+                else
+                    Respawn(ghost, player);
             }
             else if (invincibilityTimers[playerIndex] <= 0f)
             {

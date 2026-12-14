@@ -1,11 +1,11 @@
 ﻿using PacMan.Core;
 using PacMan.Entities;
+using PacMan.GameModes;
+using PacMan.Maps;
 using PacMan.Strategies;
-using PacMan.Utils;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using WinFormsApp1;
 
 namespace PacMan.Scenes
 {
@@ -22,6 +22,7 @@ namespace PacMan.Scenes
         private readonly Func<char, IGhostMovementStrategy> strategyFactory;
         private readonly Random random = new();
         private readonly List<Ghost> ghosts = new();
+        private Level4BossMode? bossMode;
         private readonly bool timedChallenge;
         private readonly float challengeDuration;
         private float challengeElapsed;
@@ -39,6 +40,17 @@ namespace PacMan.Scenes
         public bool IsDying => collision?.IsDying ?? false;
         public bool HasTimedOut => timedOut;
         public float TimeRemaining => timedChallenge ? Math.Max(0f, challengeDuration - challengeElapsed) : 0f;
+        public float RageModeTimeRemaining
+        {
+            get
+            {
+                float remaining = 0f;
+                foreach (Player currentPlayer in players)
+                    remaining = Math.Max(remaining, currentPlayer.IsPowerMode ? currentPlayer.PowerModeTimer : 0f);
+
+                return remaining;
+            }
+        }
         public event Action? Won;
         public event Action? Lost;
 
@@ -87,8 +99,10 @@ namespace PacMan.Scenes
         public void Init()
         {
             ghosts.Clear();
+            bossMode = null;
             bool playerFound = false;
 
+            Ghost? bossGhost = null;
             for (int row = 0; row < map.Rows; row++)
             {
                 for (int column = 0; column < map.Columns; column++)
@@ -124,12 +138,26 @@ namespace PacMan.Scenes
                         player.TileSize,
                         sprite,
                         strategyFactory(symbol),
-                        random);
+                        random,
+                        isBoss: symbol == 'B');
                     ghost.SpawnAt(row, column);
                     ghost.SetPlayerTarget(player);
                     ghosts.Add(ghost);
+                    if (ghost.IsBoss)
+                        bossGhost = ghost;
                     map.Grid[row, column] = '.';
                 }
+            }
+
+            if (bossGhost != null)
+            {
+                bossMode = new Level4BossMode(
+                    map,
+                    players,
+                    ghosts,
+                    ghostSprites,
+                    strategyFactory,
+                    random);
             }
 
             var starts = new List<(int row, int col)> { (player.Row, player.Col) };
@@ -159,6 +187,8 @@ namespace PacMan.Scenes
                 fog.Update(dt, FogCenter, MapRect);
                 if (fog.State == FogState.Preview) return; // đứng yên trong lúc xem map
             }
+
+            bossMode?.Update(dt);
 
             if (timedChallenge)
             {

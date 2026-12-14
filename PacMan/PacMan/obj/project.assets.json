@@ -14,11 +14,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\chaun\\Downloads\\Đồ án\\Pacman_Notebook1\\PacMan\\PacMan\\PacMan.csproj",
+      "projectUniqueName": "C:\\Users\\chaun\\Downloads\\Đồ án 1\\Pacman_Notebook1_2\\PacMan\\PacMan\\PacMan.csproj",
       "projectName": "PacMan",
-      "projectPath": "C:\\Users\\chaun\\Downloads\\Đồ án\\Pacman_Notebook1\\PacMan\\PacMan\\PacMan.csproj",
+      "projectPath": "C:\\Users\\chaun\\Downloads\\Đồ án 1\\Pacman_Notebook1_2\\PacMan\\PacMan\\PacMan.csproj",
       "packagesPath": "C:\\Users\\chaun\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\chaun\\Downloads\\Đồ án\\Pacman_Notebook1\\PacMan\\PacMan\\obj\\",
+      "outputPath": "C:\\Users\\chaun\\Downloads\\Đồ án 1\\Pacman_Notebook1_2\\PacMan\\PacMan\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

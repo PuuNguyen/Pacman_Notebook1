@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Windows.Forms;
 using PacMan.Core;
+using PacMan.Entities;
 using PacMan.Scenes;
 using PacMan.Strategies;
+using PacMan.Maps;
 
 namespace WinFormsApp1
 {
@@ -23,8 +25,14 @@ namespace WinFormsApp1
         private readonly Image yellowGhostImage;
         private readonly MemoryStream orangeGhostStream;
         private readonly Image orangeGhostImage;
+        private readonly MemoryStream whiteGhostStream;
+        private readonly Image whiteGhostImage;
+        private readonly MemoryStream bossGhostStream;
+        private readonly Image bossGhostImage;
         private readonly MemoryStream coinStream;
         private readonly Image coinImage;
+        private readonly MemoryStream appleStream;
+        private readonly Image appleImage;
         private readonly InputManager input;
         private readonly PlayScene playScene;
         private readonly GameLoop gameLoop;
@@ -33,6 +41,8 @@ namespace WinFormsApp1
         private readonly Label livesLabel;
         private readonly Label? secondLivesLabel;
         private readonly Label? timerLabel;
+        private readonly Label rageModeLabel;
+        private readonly ProgressBar rageModeProgressBar;
         private readonly Image heartImage;
         private readonly bool timedChallenge;
         private readonly bool hasOpponent;
@@ -62,8 +72,14 @@ namespace WinFormsApp1
             yellowGhostImage = Image.FromStream(yellowGhostStream);
             orangeGhostStream = new MemoryStream(global::PacMan.Properties.Resources.OrangeGhost);
             orangeGhostImage = Image.FromStream(orangeGhostStream);
+            whiteGhostStream = new MemoryStream(global::PacMan.Properties.Resources.WhiteGhost);
+            whiteGhostImage = Image.FromStream(whiteGhostStream);
+            bossGhostStream = new MemoryStream(global::PacMan.Properties.Resources.BossGhost);
+            bossGhostImage = Image.FromStream(bossGhostStream);
             coinStream = new MemoryStream(global::PacMan.Properties.Resources.Coin);
             coinImage = Image.FromStream(coinStream);
+            appleStream = new MemoryStream(global::PacMan.Properties.Resources.k);
+            appleImage = Image.FromStream(appleStream);
             heartImage = global::PacMan.Properties.Resources.heart;
 
             var ghostSprites = new Dictionary<char, Image>
@@ -71,7 +87,9 @@ namespace WinFormsApp1
                 ['G'] = greenGhostImage,
                 ['R'] = redGhostImage,
                 ['O'] = orangeGhostImage,
-                ['Y'] = yellowGhostImage
+                ['Y'] = yellowGhostImage,
+                ['B'] = bossGhostImage,
+                ['W'] = whiteGhostImage
             };
 
             // Áp movement vào ghost (hiện tại tạm áp vào map 1)
@@ -161,6 +179,31 @@ namespace WinFormsApp1
                 secondLivesLabel.UseCompatibleTextRendering = true;
             }
 
+            rageModeLabel = new Label
+            {
+                AutoSize = true,
+                ForeColor = Color.Orange,
+                Font = GameFonts.Hud,
+                Text = "RAGE: 0.0s",
+                Visible = false
+            };
+            Controls.Add(rageModeLabel);
+            rageModeLabel.Location = new Point(10, map.Rows * TileSize + (hasOpponent ? 68 : 40));
+            rageModeLabel.UseCompatibleTextRendering = true;
+
+            rageModeProgressBar = new ProgressBar
+            {
+                Minimum = 0,
+                Maximum = (int)(Player.PowerDuration * 1000f),
+                Style = ProgressBarStyle.Continuous,
+                Width = 160,
+                Height = 18,
+                Visible = false
+            };
+            Controls.Add(rageModeProgressBar);
+            rageModeProgressBar.Location = new Point(
+                rageModeLabel.Right + 10, map.Rows * TileSize + (hasOpponent ? 68 : 40));
+
             playScene.Won += () => BeginInvoke(() => EndGame(BuildResultMessage("Đã thu thập hết điểm!"), "Kết quả"));
             playScene.Lost += () => BeginInvoke(() => EndGame(
                 BuildResultMessage(playScene.HasTimedOut ? "Hết thời gian!" : "Game Over! Ma đã bắt hết người chơi."),
@@ -171,7 +214,7 @@ namespace WinFormsApp1
             DoubleBuffered = true;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
-            ClientSize = new Size(map.Columns * TileSize, map.Rows * TileSize + (hasOpponent ? 68 : 40));  //chừa chỗ hiện score và live
+            ClientSize = new Size(map.Columns * TileSize, map.Rows * TileSize + (hasOpponent ? 96 : 68));  //chừa chỗ hiện score, live và rage
             StartPosition = FormStartPosition.CenterScreen;
             KeyPreview = true;
             Paint += (s, e) => DrawMap(e.Graphics);
@@ -186,7 +229,10 @@ namespace WinFormsApp1
             ImageAnimator.Animate(yellowGhostImage, FrameChanged);
             ImageAnimator.Animate(orangeGhostImage, FrameChanged);
             ImageAnimator.Animate(redGhostImage, FrameChanged);
+            ImageAnimator.Animate(bossGhostImage, FrameChanged);
+            ImageAnimator.Animate(whiteGhostImage, FrameChanged);
             ImageAnimator.Animate(coinImage, FrameChanged);
+            ImageAnimator.Animate(appleImage, FrameChanged);
             FormClosed += (s, e) =>
             {
                 gameLoop.Dispose();
@@ -196,6 +242,9 @@ namespace WinFormsApp1
                 ImageAnimator.StopAnimate(orangeGhostImage, FrameChanged);
                 ImageAnimator.StopAnimate(redGhostImage, FrameChanged);
                 ImageAnimator.StopAnimate(coinImage, FrameChanged);
+                ImageAnimator.StopAnimate(bossGhostImage, FrameChanged);
+                ImageAnimator.StopAnimate(whiteGhostImage, FrameChanged);
+                ImageAnimator.StopAnimate(appleImage, FrameChanged);
                 pacmanImage.Dispose();
                 pacmanStream.Dispose();
                 greenGhostImage.Dispose();
@@ -208,6 +257,12 @@ namespace WinFormsApp1
                 orangeGhostStream.Dispose();
                 coinImage.Dispose();
                 coinStream.Dispose();
+                appleImage.Dispose();
+                appleStream.Dispose();
+                bossGhostImage.Dispose();
+                bossGhostStream.Dispose();
+                whiteGhostImage.Dispose();
+                whiteGhostStream.Dispose();
             };
 
         }
@@ -232,6 +287,19 @@ namespace WinFormsApp1
                 timerLabel.Text = $"TIME: {seconds / 60:00}:{seconds % 60:00}";
                 timerLabel.ForeColor = seconds <= 30 ? Color.OrangeRed : Color.White;
             }
+
+            float rageSeconds = Math.Clamp(playScene.RageModeTimeRemaining, 0f, Player.PowerDuration);
+            bool rageModeActive = rageSeconds > 0f;
+            rageModeLabel.Visible = rageModeActive;
+            rageModeProgressBar.Visible = rageModeActive;
+            if (rageModeActive)
+            {
+                rageModeLabel.Text = $"RAGE: {rageSeconds:0.0}s";
+                rageModeProgressBar.Value = Math.Clamp(
+                    (int)Math.Round(rageSeconds * 1000f),
+                    rageModeProgressBar.Minimum,
+                    rageModeProgressBar.Maximum);
+            }
             livesLabel.Text = hasOpponent ? "P1 LIVES:" : "LIVES:";
             livesLabel.Location = new Point(
                 timerLabel?.Right + 24 ?? secondScoreLabel?.Right + 24 ?? scoreLabel.Right + 30, scoreLabel.Top);
@@ -247,6 +315,9 @@ namespace WinFormsApp1
             ImageAnimator.UpdateFrames(yellowGhostImage);
             ImageAnimator.UpdateFrames(orangeGhostImage);
             ImageAnimator.UpdateFrames(coinImage);
+            ImageAnimator.UpdateFrames(appleImage);
+            ImageAnimator.UpdateFrames(bossGhostImage);
+            ImageAnimator.UpdateFrames(whiteGhostImage);
             using var floorBrush = new SolidBrush(Color.Black);
 
             for (int row = 0; row < map.Rows; row++)
@@ -263,6 +334,10 @@ namespace WinFormsApp1
 
                         case '.':
                             DrawSprite(g, coinImage, rect, floorBrush);
+                            break;
+
+                        case 'A':
+                            DrawSprite(g, appleImage, rect, floorBrush);
                             break;
 
                         case 'S' when fogMode:
@@ -288,6 +363,14 @@ namespace WinFormsApp1
 
                         case 'Y':
                             DrawSprite(g, yellowGhostImage, rect, floorBrush);
+                            break;
+
+                        case 'B':
+                            DrawSprite(g, bossGhostImage, rect, floorBrush);
+                            break;
+
+                        case 'W':
+                            DrawSprite(g, whiteGhostImage, rect, floorBrush);
                             break;
 
                         default:
