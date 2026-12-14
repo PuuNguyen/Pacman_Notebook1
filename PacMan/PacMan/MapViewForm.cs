@@ -30,6 +30,8 @@ namespace WinFormsApp1
         private readonly Image bossGhostImage;
         private readonly MemoryStream coinStream;
         private readonly Image coinImage;
+        private readonly MemoryStream appleStream;
+        private readonly Image appleImage;
         private readonly InputManager input;
         private readonly PlayScene playScene;
         private readonly GameLoop gameLoop;
@@ -73,6 +75,8 @@ namespace WinFormsApp1
             bossGhostImage = Image.FromStream(bossGhostStream);
             coinStream = new MemoryStream(global::PacMan.Properties.Resources.Coin);
             coinImage = Image.FromStream(coinStream);
+            appleStream = new MemoryStream(global::PacMan.Properties.Resources.k);
+            appleImage = Image.FromStream(appleStream);
             heartImage = global::PacMan.Properties.Resources.heart;
 
             var ghostSprites = new Dictionary<char, Image>
@@ -200,6 +204,7 @@ namespace WinFormsApp1
             ImageAnimator.Animate(bossGhostImage, FrameChanged);
             ImageAnimator.Animate(whiteGhostImage, FrameChanged);
             ImageAnimator.Animate(coinImage, FrameChanged);
+            ImageAnimator.Animate(appleImage, FrameChanged);
             FormClosed += (s, e) =>
             {
                 gameLoop.Dispose();
@@ -211,6 +216,7 @@ namespace WinFormsApp1
                 ImageAnimator.StopAnimate(coinImage, FrameChanged);
                 ImageAnimator.StopAnimate(bossGhostImage, FrameChanged);
                 ImageAnimator.StopAnimate(whiteGhostImage, FrameChanged);
+                ImageAnimator.StopAnimate(appleImage, FrameChanged);
                 pacmanImage.Dispose();
                 pacmanStream.Dispose();
                 greenGhostImage.Dispose();
@@ -223,6 +229,8 @@ namespace WinFormsApp1
                 orangeGhostStream.Dispose();
                 coinImage.Dispose();
                 coinStream.Dispose();
+                appleImage.Dispose();
+                appleStream.Dispose();
                 bossGhostImage.Dispose();
                 bossGhostStream.Dispose();
                 whiteGhostImage.Dispose();
@@ -266,6 +274,7 @@ namespace WinFormsApp1
             ImageAnimator.UpdateFrames(yellowGhostImage);
             ImageAnimator.UpdateFrames(orangeGhostImage);
             ImageAnimator.UpdateFrames(coinImage);
+            ImageAnimator.UpdateFrames(appleImage);
             ImageAnimator.UpdateFrames(bossGhostImage);
             ImageAnimator.UpdateFrames(whiteGhostImage);
             using var floorBrush = new SolidBrush(Color.Black);
@@ -284,6 +293,10 @@ namespace WinFormsApp1
 
                         case '.':
                             DrawSprite(g, coinImage, rect, floorBrush);
+                            break;
+
+                        case 'A':
+                            DrawSprite(g, appleImage, rect, floorBrush);
                             break;
 
                         case 'S' when fogMode:

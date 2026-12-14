@@ -113,6 +113,12 @@ namespace PacMan.Entities
                 player.Score += 10;
                 if (--dotsRemaining <= 0) IsLevelCleared = true;
             }
+            else if (tile == 'A')
+            {
+                map.Grid[player.Row, player.Col] = ' ';
+                player.Score += 100;
+                player.ActivatePowerMode();
+            }
             else if (tile == 'S')
             {
                 map.Grid[player.Row, player.Col] = ' ';

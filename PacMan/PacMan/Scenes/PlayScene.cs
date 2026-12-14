@@ -142,7 +142,7 @@ namespace PacMan.Scenes
             {
                 bossMode = new Level4BossMode(
                     map,
-                    player,
+                    players,
                     ghosts,
                     ghostSprites,
                     strategyFactory,
