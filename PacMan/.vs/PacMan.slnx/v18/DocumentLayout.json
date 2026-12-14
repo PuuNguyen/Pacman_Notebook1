@@ -3,16 +3,7 @@
   "WorkspaceRootPath": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n 1\\Pacman_Notebook1_2\\PacMan\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n 1\\pacman_notebook1_2\\pacman\\pacman\\mapviewform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\mapviewform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n 1\\pacman_notebook1_2\\pacman\\pacman\\pacman.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\pacman.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|c:\\users\\chaun\\downloads\\\u0111\u1ED3 \u00E1n 1\\pacman_notebook1_2\\pacman\\pacman\\maps\\map4.txt||{8B382828-6202-11D1-8870-0000F87579D2}",
-      "RelativeMoniker": "D:0:0:{14B031AD-8BED-A633-7FD8-77E4F504F802}|PacMan\\PacMan.csproj|solutionrelative:pacman\\maps\\map4.txt||{8B382828-6202-11D1-8870-0000F87579D2}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n 1\\Pacman_Notebook1_2\\.github\\copilot-instructions.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
     }
   ],
   "DocumentGroupContainers": [
@@ -22,7 +13,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 239,
-          "SelectedChildIndex": 5,
+          "SelectedChildIndex": 4,
           "Children": [
             {
               "$type": "Bookmark",
@@ -42,40 +33,15 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "Map4.txt",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n 1\\Pacman_Notebook1_2\\PacMan\\PacMan\\Maps\\Map4.txt",
-              "RelativeDocumentMoniker": "PacMan\\Maps\\Map4.txt",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n 1\\Pacman_Notebook1_2\\PacMan\\PacMan\\Maps\\Map4.txt",
-              "RelativeToolTip": "PacMan\\Maps\\Map4.txt",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAXAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
-              "WhenOpened": "2026-12-14T01:27:01.463Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "MapViewForm.cs",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n 1\\Pacman_Notebook1_2\\PacMan\\PacMan\\MapViewForm.cs",
-              "RelativeDocumentMoniker": "PacMan\\MapViewForm.cs",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n 1\\Pacman_Notebook1_2\\PacMan\\PacMan\\MapViewForm.cs",
-              "RelativeToolTip": "PacMan\\MapViewForm.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAL0AAAA2AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-14T01:22:10.838Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "PacMan",
-              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n 1\\Pacman_Notebook1_2\\PacMan\\PacMan\\PacMan.csproj",
-              "RelativeDocumentMoniker": "PacMan\\PacMan.csproj",
-              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n 1\\Pacman_Notebook1_2\\PacMan\\PacMan\\PacMan.csproj",
-              "RelativeToolTip": "PacMan\\PacMan.csproj",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2026-12-14T01:20:47.998Z",
+              "Title": "copilot-instructions.md",
+              "DocumentMoniker": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n 1\\Pacman_Notebook1_2\\.github\\copilot-instructions.md",
+              "RelativeDocumentMoniker": "..\\.github\\copilot-instructions.md",
+              "ToolTip": "C:\\Users\\chaun\\Downloads\\\u0110\u1ED3 \u00E1n 1\\Pacman_Notebook1_2\\.github\\copilot-instructions.md",
+              "RelativeToolTip": "..\\.github\\copilot-instructions.md",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-12-14T01:59:01.705Z",
               "EditorCaption": ""
             }
           ]

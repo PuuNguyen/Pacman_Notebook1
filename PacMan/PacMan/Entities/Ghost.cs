@@ -11,17 +11,23 @@ namespace PacMan.Entities
         private readonly Random random;
         private Player? player;
 
+        public bool IsBoss { get; }
+        public bool IsSpawning { get; private set; }
+
         public Ghost(
             int tileSize,
             Image sprite,
             IGhostMovementStrategy movementStrategy,
             Random random,
-            float speed = 100f)
+            float speed = 100f,
+            bool isBoss = false)
             : base(tileSize, speed)
         {
             this.sprite = sprite ?? throw new ArgumentNullException(nameof(sprite));
             this.movementStrategy = movementStrategy ?? throw new ArgumentNullException(nameof(movementStrategy));
             this.random = random ?? throw new ArgumentNullException(nameof(random));
+            IsBoss = isBoss;
+            IsSpawning = isBoss;
         }
 
         public void SetPlayerTarget(Player player)
@@ -29,8 +35,16 @@ namespace PacMan.Entities
             this.player = player ?? throw new ArgumentNullException(nameof(player));
         }
 
+        public void CompleteSpawn()
+        {
+            IsSpawning = false;
+        }
+
         public override void Update(float dt, char[,] grid)
         {
+            if (IsBoss && IsSpawning)
+                return;
+
             if (player == null)
                 throw new InvalidOperationException("Ghost chưa được gán Player target.");
 
