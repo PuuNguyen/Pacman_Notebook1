@@ -9,10 +9,9 @@ namespace PacMan.GameModes
 {
     public class Level4BossMode
     {
-        private const float BossMinionSpawnDelay = 2f;
+        private const float BossMinionSpawnDelay = 1f;
         private const int BossMinionCount = 3;
-        private const float RageItemRollInterval = 1f;
-        private const double RageItemSpawnChance = 0.05;
+        private const float RageItemRespawnDelay = 35f;
 
         private readonly Map map;
         private readonly IReadOnlyList<Player> players;
@@ -22,8 +21,10 @@ namespace PacMan.GameModes
         private readonly Random random;
         private readonly Ghost boss;
         private float spawnElapsed;
-        private float rageItemRollElapsed;
+        private float rageItemRespawnElapsed;
         private bool minionsSpawned;
+        private bool rageItemSpawned;
+        private bool rageModeWasActive;
 
         public Level4BossMode(
             Map map,
@@ -45,26 +46,41 @@ namespace PacMan.GameModes
             boss = FindBoss(ghosts) ?? throw new ArgumentException(
                 "Level4BossMode cần một Boss trong danh sách Ghost.", nameof(ghosts));
 
-            TrySpawnRageItem();
+            rageItemSpawned = TrySpawnRageItem();
         }
 
         public void Update(float dt)
         {
             UpdateRageItem(dt);
 
-            if (minionsSpawned)
+            if (!minionsSpawned)
+            {
+                spawnElapsed += dt;
+                if (spawnElapsed < BossMinionSpawnDelay || !SpawnBossMinions(BossMinionCount))
+                    return;
+
+                boss.CompleteSpawn();
+                minionsSpawned = true;
+                return;
+            }
+
+            int missingMinionCount = BossMinionCount - GetActiveBossMinionCount();
+            if (missingMinionCount <= 0)
                 return;
 
-            spawnElapsed += dt;
-            if (spawnElapsed < BossMinionSpawnDelay)
-                return;
+            int readyMinionCount = GetReadyBossMinionCount();
+            if (readyMinionCount > 0)
+                SpawnBossMinions(Math.Min(missingMinionCount, readyMinionCount));
+        }
 
+        private bool SpawnBossMinions(int count)
+        {
             if (!ghostSprites.TryGetValue('W', out Image? sprite))
                 throw new InvalidOperationException("Không tìm thấy sprite WhiteGhost cho Boss.");
 
-            var spawnPositions = FindBossMinionSpawnPositions();
-            if (spawnPositions.Count != BossMinionCount)
-                throw new InvalidOperationException("Không đủ vị trí để Boss sinh 3 enemy.");
+            var spawnPositions = FindBossMinionSpawnPositions(count);
+            if (spawnPositions.Count != count)
+                return false;
 
             for (int minionIndex = 0; minionIndex < spawnPositions.Count; minionIndex++)
             {
@@ -73,14 +89,34 @@ namespace PacMan.GameModes
                     players[0].TileSize,
                     sprite,
                     CreateMinionStrategy(minionIndex),
-                    random);
+                    random,
+                    isBossMinion: true);
                 minion.SpawnAt(position.row, position.column);
                 minion.SetPlayerTarget(players[0]);
                 ghosts.Add(minion);
             }
 
-            boss.CompleteSpawn();
-            minionsSpawned = true;
+            return true;
+        }
+
+        private int GetActiveBossMinionCount()
+        {
+            int count = 0;
+            foreach (Ghost ghost in ghosts)
+                if (ghost.IsBossMinion && !ghost.IsDefeated)
+                    count++;
+
+            return count;
+        }
+
+        private int GetReadyBossMinionCount()
+        {
+            int count = 0;
+            foreach (Ghost ghost in ghosts)
+                if (ghost.IsBossMinion && ghost.IsReadyForRespawn)
+                    count++;
+
+            return count;
         }
 
         private IGhostMovementStrategy CreateMinionStrategy(int minionIndex)
@@ -94,7 +130,7 @@ namespace PacMan.GameModes
             };
         }
 
-        private List<(int row, int column)> FindBossMinionSpawnPositions()
+        private List<(int row, int column)> FindBossMinionSpawnPositions(int count)
         {
             var candidates = new List<(int row, int column)>();
             for (int distance = 1; distance <= 3; distance++)
@@ -107,7 +143,7 @@ namespace PacMan.GameModes
             var positions = new List<(int row, int column)>();
             foreach ((int row, int column) candidate in candidates)
             {
-                if (positions.Count == BossMinionCount ||
+                if (positions.Count == count ||
                     !IsWalkableSpawnPosition(candidate.row, candidate.column))
                     continue;
 
@@ -128,7 +164,7 @@ namespace PacMan.GameModes
                     return false;
 
             foreach (Ghost ghost in ghosts)
-                if (ghost.Row == row && ghost.Col == column)
+                if (!ghost.IsDefeated && ghost.Row == row && ghost.Col == column)
                     return false;
 
             return true;
@@ -138,17 +174,41 @@ namespace PacMan.GameModes
         {
             if (HasRageItem())
             {
-                rageItemRollElapsed = 0f;
                 return;
             }
 
-            rageItemRollElapsed += dt;
-            if (rageItemRollElapsed < RageItemRollInterval)
+            if (!rageItemSpawned)
                 return;
 
-            rageItemRollElapsed -= RageItemRollInterval;
-            if (random.NextDouble() <= RageItemSpawnChance)
-                TrySpawnRageItem();
+            bool rageModeActive = false;
+            foreach (Player player in players)
+            {
+                if (!player.IsPowerMode)
+                    continue;
+
+                rageModeActive = true;
+                break;
+            }
+
+            if (rageModeActive)
+            {
+                rageModeWasActive = true;
+                rageItemRespawnElapsed = 0f;
+                return;
+            }
+
+            if (!rageModeWasActive)
+                return;
+
+            rageItemRespawnElapsed += dt;
+            if (rageItemRespawnElapsed < RageItemRespawnDelay)
+                return;
+
+            if (TrySpawnRageItem())
+            {
+                rageItemRespawnElapsed = 0f;
+                rageModeWasActive = false;
+            }
         }
 
         private bool TrySpawnRageItem()

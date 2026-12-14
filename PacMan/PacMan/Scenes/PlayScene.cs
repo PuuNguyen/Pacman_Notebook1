@@ -40,6 +40,17 @@ namespace PacMan.Scenes
         public bool IsDying => collision?.IsDying ?? false;
         public bool HasTimedOut => timedOut;
         public float TimeRemaining => timedChallenge ? Math.Max(0f, challengeDuration - challengeElapsed) : 0f;
+        public float RageModeTimeRemaining
+        {
+            get
+            {
+                float remaining = 0f;
+                foreach (Player currentPlayer in players)
+                    remaining = Math.Max(remaining, currentPlayer.IsPowerMode ? currentPlayer.PowerModeTimer : 0f);
+
+                return remaining;
+            }
+        }
         public event Action? Won;
         public event Action? Lost;
 

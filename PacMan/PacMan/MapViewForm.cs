@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Windows.Forms;
 using PacMan.Core;
+using PacMan.Entities;
 using PacMan.Scenes;
 using PacMan.Strategies;
 using PacMan.Maps;
@@ -40,6 +41,8 @@ namespace WinFormsApp1
         private readonly Label livesLabel;
         private readonly Label? secondLivesLabel;
         private readonly Label? timerLabel;
+        private readonly Label rageModeLabel;
+        private readonly ProgressBar rageModeProgressBar;
         private readonly Image heartImage;
         private readonly bool timedChallenge;
         private readonly bool hasOpponent;
@@ -176,6 +179,31 @@ namespace WinFormsApp1
                 secondLivesLabel.UseCompatibleTextRendering = true;
             }
 
+            rageModeLabel = new Label
+            {
+                AutoSize = true,
+                ForeColor = Color.Orange,
+                Font = GameFonts.Hud,
+                Text = "RAGE: 0.0s",
+                Visible = false
+            };
+            Controls.Add(rageModeLabel);
+            rageModeLabel.Location = new Point(10, map.Rows * TileSize + (hasOpponent ? 68 : 40));
+            rageModeLabel.UseCompatibleTextRendering = true;
+
+            rageModeProgressBar = new ProgressBar
+            {
+                Minimum = 0,
+                Maximum = (int)(Player.PowerDuration * 1000f),
+                Style = ProgressBarStyle.Continuous,
+                Width = 160,
+                Height = 18,
+                Visible = false
+            };
+            Controls.Add(rageModeProgressBar);
+            rageModeProgressBar.Location = new Point(
+                rageModeLabel.Right + 10, map.Rows * TileSize + (hasOpponent ? 68 : 40));
+
             playScene.Won += () => BeginInvoke(() => EndGame(BuildResultMessage("Đã thu thập hết điểm!"), "Kết quả"));
             playScene.Lost += () => BeginInvoke(() => EndGame(
                 BuildResultMessage(playScene.HasTimedOut ? "Hết thời gian!" : "Game Over! Ma đã bắt hết người chơi."),
@@ -186,7 +214,7 @@ namespace WinFormsApp1
             DoubleBuffered = true;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
-            ClientSize = new Size(map.Columns * TileSize, map.Rows * TileSize + (hasOpponent ? 68 : 40));  //chừa chỗ hiện score và live
+            ClientSize = new Size(map.Columns * TileSize, map.Rows * TileSize + (hasOpponent ? 96 : 68));  //chừa chỗ hiện score, live và rage
             StartPosition = FormStartPosition.CenterScreen;
             KeyPreview = true;
             Paint += (s, e) => DrawMap(e.Graphics);
@@ -258,6 +286,19 @@ namespace WinFormsApp1
                 int seconds = (int)Math.Ceiling(playScene.TimeRemaining);
                 timerLabel.Text = $"TIME: {seconds / 60:00}:{seconds % 60:00}";
                 timerLabel.ForeColor = seconds <= 30 ? Color.OrangeRed : Color.White;
+            }
+
+            float rageSeconds = Math.Clamp(playScene.RageModeTimeRemaining, 0f, Player.PowerDuration);
+            bool rageModeActive = rageSeconds > 0f;
+            rageModeLabel.Visible = rageModeActive;
+            rageModeProgressBar.Visible = rageModeActive;
+            if (rageModeActive)
+            {
+                rageModeLabel.Text = $"RAGE: {rageSeconds:0.0}s";
+                rageModeProgressBar.Value = Math.Clamp(
+                    (int)Math.Round(rageSeconds * 1000f),
+                    rageModeProgressBar.Minimum,
+                    rageModeProgressBar.Maximum);
             }
             livesLabel.Text = hasOpponent ? "P1 LIVES:" : "LIVES:";
             livesLabel.Location = new Point(

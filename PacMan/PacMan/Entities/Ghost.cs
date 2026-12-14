@@ -6,12 +6,18 @@ namespace PacMan.Entities
 {
     public class Ghost : Entities
     {
+        private const float DefeatRespawnDelay = 5f;
         private readonly Image sprite;
         private readonly IGhostMovementStrategy movementStrategy;
         private readonly Random random;
         private Player? player;
+        private float stunnedTimer;
+        private float defeatRespawnTimer;
 
         public bool IsBoss { get; }
+        public bool IsBossMinion { get; }
+        public bool IsDefeated { get; private set; }
+        public bool IsReadyForRespawn => IsDefeated && defeatRespawnTimer <= 0f;
         public bool IsSpawning { get; private set; }
 
         public Ghost(
@@ -20,13 +26,15 @@ namespace PacMan.Entities
             IGhostMovementStrategy movementStrategy,
             Random random,
             float speed = 100f,
-            bool isBoss = false)
+            bool isBoss = false,
+            bool isBossMinion = false)
             : base(tileSize, speed)
         {
             this.sprite = sprite ?? throw new ArgumentNullException(nameof(sprite));
             this.movementStrategy = movementStrategy ?? throw new ArgumentNullException(nameof(movementStrategy));
             this.random = random ?? throw new ArgumentNullException(nameof(random));
             IsBoss = isBoss;
+            IsBossMinion = isBossMinion;
             IsSpawning = isBoss;
         }
 
@@ -40,8 +48,42 @@ namespace PacMan.Entities
             IsSpawning = false;
         }
 
+        public void Stun(float seconds)
+        {
+            if (IsDefeated)
+                return;
+
+            stunnedTimer = Math.Max(stunnedTimer, seconds);
+            DirX = 0;
+            DirY = 0;
+        }
+
+        public void Defeat()
+        {
+            if (IsDefeated)
+                return;
+
+            IsDefeated = true;
+            defeatRespawnTimer = DefeatRespawnDelay;
+            IsSpawning = false;
+            DirX = 0;
+            DirY = 0;
+        }
+
         public override void Update(float dt, char[,] grid)
         {
+            if (IsDefeated)
+            {
+                defeatRespawnTimer = Math.Max(0f, defeatRespawnTimer - dt);
+                return;
+            }
+
+            if (stunnedTimer > 0f)
+            {
+                stunnedTimer -= dt;
+                return;
+            }
+
             if (IsBoss && IsSpawning)
                 return;
 
@@ -64,6 +106,9 @@ namespace PacMan.Entities
 
         public override void Render(Graphics g)
         {
+            if (IsDefeated)
+                return;
+
             var rectangle = new RectangleF(PixelX, PixelY, TileSize, TileSize);
             g.FillRectangle(Brushes.Black, rectangle);
             g.DrawImage(sprite, rectangle);

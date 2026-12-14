@@ -69,6 +69,9 @@ namespace PacMan.Entities
                 EatItem(player);
                 foreach (Ghost ghost in ghosts)
                 {
+                    if (ghost.IsDefeated)
+                        continue;
+
                     if (!Hit(player, ghost))
                         continue;
                     OnHitGhost(player, ghost, playerIndex);
@@ -143,7 +146,12 @@ namespace PacMan.Entities
             {
                 player.Heal();
                 player.Score += 200;
-                Respawn(ghost, player);
+                if (ghost.IsBossMinion)
+                    ghost.Defeat();
+                else if (ghost.IsBoss)
+                    ghost.Stun(1.5f);
+                else
+                    Respawn(ghost, player);
             }
             else if (invincibilityTimers[playerIndex] <= 0f)
             {
