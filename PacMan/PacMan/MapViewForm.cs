@@ -1,12 +1,8 @@
-using System.Drawing;
-using System.Collections.Generic;
-using System.IO;
-using System.Windows.Forms;
 using PacMan.Core;
 using PacMan.Entities;
+using PacMan.Maps;
 using PacMan.Scenes;
 using PacMan.Strategies;
-using PacMan.Maps;
 
 namespace WinFormsApp1
 {
@@ -49,6 +45,14 @@ namespace WinFormsApp1
         private readonly bool computerOpponent;
         private readonly string playerOneName;
         private string opponentName => computerOpponent ? "MÁY" : "PLAYER 2";
+
+        private Panel resultPanel = null!;
+        private Label resultTitleLabel = null!;
+        private Label resultHighScoreLabel = null!;
+        private Label resultDetailLabel = null!;
+        private Button replayButton = null!;
+        private Button exitButton = null!;
+        private bool gameEnded;
 
         public MapViewForm(Map map, string title, GameMode gameMode = GameMode.OnePlayer, string playerOneName = "PLAYER 1")
         {
@@ -204,10 +208,13 @@ namespace WinFormsApp1
             rageModeProgressBar.Location = new Point(
                 rageModeLabel.Right + 10, map.Rows * TileSize + (hasOpponent ? 68 : 40));
 
-            playScene.Won += () => BeginInvoke(() => EndGame(BuildResultMessage("Đã thu thập hết điểm!"), "Kết quả"));
-            playScene.Lost += () => BeginInvoke(() => EndGame(
-                BuildResultMessage(playScene.HasTimedOut ? "Hết thời gian!" : "Game Over! Ma đã bắt hết người chơi."),
-                "Kết quả"));
+            BuildResultPanel();
+
+            playScene.Won += () => BeginInvoke(() =>
+                EndGame(true, BuildResultMessage("Đã thu thập hết điểm!")));
+            playScene.Lost += () => BeginInvoke(() =>
+                EndGame(false, BuildResultMessage(
+                    playScene.HasTimedOut ? "Hết thời gian!" : "Game Over! Ma đã bắt hết người chơi.")));
 
             Text = title;
             BackColor = Color.Black;
@@ -423,13 +430,31 @@ namespace WinFormsApp1
             return $"{summary}\n{playerOneName}: {playScene.Player.Score} điểm\n{opponentName}: {playerTwoScore} điểm\n{result}";
         }
 
-        private void EndGame(string message, string title)
+        private void EndGame(bool isWin, string message)
         {
+            if (gameEnded) return;
+            gameEnded = true;
+
             gameLoop.Stop();
             int bestScore = Math.Max(playScene.Player.Score, playScene.SecondPlayer?.Score ?? 0);
+            int previousBest = MapBrowserForm.GetBestScore(Text);
             MapBrowserForm.RecordBestScore(Text, bestScore);
-            MessageBox.Show(message, title);
-            Close();
+            int highScore = Math.Max(bestScore, previousBest);
+
+            resultTitleLabel.Text = isWin ? "FINISH GAME" : "GAME OVER";
+            resultTitleLabel.ForeColor = isWin ? Color.Gold : Color.OrangeRed;
+            string recordLine = bestScore > previousBest
+                ? $"Kỷ lục mới: {highScore:N0}"
+                : $"Kỷ lục: {highScore:N0}";
+            resultDetailLabel.Text = $"{message}\n{recordLine}";
+
+            // căn giữa theo vùng map
+            resultPanel.Location = new Point(
+                (ClientSize.Width - resultPanel.Width) / 2,
+                (map.Rows * TileSize - resultPanel.Height) / 2);
+            resultPanel.Visible = true;
+            resultPanel.BringToFront();
+            replayButton.Focus();
         }
 
         private void DrawHearts(Graphics g)
@@ -451,6 +476,63 @@ namespace WinFormsApp1
                 for (int i = 0; i < playScene.SecondPlayer.Lives; i++)
                     g.DrawImage(heartImage, secondX + i * (size + gap), secondY, size, size);
             }
+        }
+
+        private void BuildResultPanel()
+        {
+            resultPanel = new Panel
+            {
+                Size = new Size(400, 270),
+                BackColor = Color.FromArgb(20, 20, 40),
+                BorderStyle = BorderStyle.FixedSingle,
+                Visible = false
+            };
+
+            var bigFont = new Font(GameFonts.Hud.FontFamily, 34f, FontStyle.Regular, GraphicsUnit.Pixel);
+
+            resultTitleLabel = new Label
+            {
+                Bounds = new Rectangle(0, 10, 400, 50),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = bigFont,
+                UseCompatibleTextRendering = true
+            };
+            resultDetailLabel = new Label
+            {
+                Bounds = new Rectangle(10, 70, 380, 120),
+                TextAlign = ContentAlignment.MiddleCenter,
+                ForeColor = Color.White,
+                Font = GameFonts.Hud,
+                UseCompatibleTextRendering = true
+            };
+            replayButton = MakeResultButton("PLAY AGAIN", new Point(55, 205));
+            exitButton = MakeResultButton("EXIT", new Point(205, 205));
+
+            replayButton.Click += (s, e) => Replay();
+            exitButton.Click += (s, e) => Close();
+
+            resultPanel.Controls.AddRange(new Control[]
+                { resultTitleLabel, resultDetailLabel, replayButton, exitButton });
+            Controls.Add(resultPanel);
+        }
+
+        private static Button MakeResultButton(string text, Point location) => new Button
+        {
+            Text = text,
+            Bounds = new Rectangle(location, new Size(140, 42)),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.FromArgb(40, 40, 90),
+            ForeColor = Color.White,
+            Font = GameFonts.Hud,
+            UseCompatibleTextRendering = true
+        };
+
+        public bool ReplayRequested { get; private set; }
+
+        private void Replay()
+        {
+            ReplayRequested = true;
+            Close();
         }
     }
 }

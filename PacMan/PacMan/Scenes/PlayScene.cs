@@ -3,9 +3,6 @@ using PacMan.Entities;
 using PacMan.GameModes;
 using PacMan.Maps;
 using PacMan.Strategies;
-using System;
-using System.Collections.Generic;
-using System.Drawing;
 
 namespace PacMan.Scenes
 {
@@ -177,9 +174,22 @@ namespace PacMan.Scenes
 
         private RectangleF MapRect => new(0, 0, map.Columns * tileSize, map.Rows * tileSize);
 
-        private PointF FogCenter => PixelIsCenter
-            ? new PointF(player.PixelX, player.PixelY)
-            : new PointF(player.PixelX + tileSize / 2f, player.PixelY + tileSize / 2f);
+        private readonly List<PointF> fogCenters = new();
+
+        private PointF CenterOf(Player p) => PixelIsCenter
+            ? new PointF(p.PixelX, p.PixelY)
+            : new PointF(p.PixelX + tileSize / 2f, p.PixelY + tileSize / 2f);
+
+        private List<PointF> GetFogCenters()
+        {
+            fogCenters.Clear();
+            foreach (Player p in players)
+                if (p.Lives > 0)
+                    fogCenters.Add(CenterOf(p));
+            if (fogCenters.Count == 0)
+                fogCenters.Add(CenterOf(player));
+            return fogCenters;
+        }
 
         public void Update(float dt)
         {
@@ -187,7 +197,7 @@ namespace PacMan.Scenes
 
             if (fog != null)
             {
-                fog.Update(dt, FogCenter, MapRect);
+                fog.Update(dt, GetFogCenters(), MapRect);
                 if (fog.State == FogState.Preview) return; // đứng yên trong lúc xem map
             }
 
@@ -219,7 +229,7 @@ namespace PacMan.Scenes
             {
                 var (dx, dy) = input.GetMovementDirection(twoPlayerMode: twoPlayerMode && !computerOpponent);
                 player.SetDesiredDirection(dx, dy);
-                player.Update(dt, map.Grid);
+                MovePlayer(player, secondPlayer, dt);
             }
 
             if (secondPlayer is { Lives: > 0 } && !collision.IsPlayerDying(secondPlayer))
@@ -228,7 +238,7 @@ namespace PacMan.Scenes
                     ? ChooseComputerDirection(secondPlayer)
                     : input.GetMovementDirection(playerTwo: true, twoPlayerMode: true);
                 secondPlayer.SetDesiredDirection(dx, dy);
-                secondPlayer.Update(dt, map.Grid);
+                MovePlayer(secondPlayer, player, dt);
             }
 
             bool hasActivePlayer = false;
@@ -259,6 +269,9 @@ namespace PacMan.Scenes
 
         public void Render(Graphics g)
         {
+            foreach (Ghost ghost in ghosts)
+                ghost.Render(g);
+
             foreach (Player currentPlayer in players)
             {
                 bool hidePlayer = collision?.IsPlayerDying(currentPlayer) == true && (Environment.TickCount / 150) % 2 == 0;
@@ -266,12 +279,9 @@ namespace PacMan.Scenes
                     currentPlayer.Render(g);
             }
 
-            foreach (Ghost ghost in ghosts)
-                ghost.Render(g);
-
             if (fog != null)
             {
-                fog.Draw(g, FogCenter, MapRect);
+                fog.Draw(g, GetFogCenters(), MapRect);
                 fog.DrawPreviewHint(g, MapRect);
             }
         }
@@ -316,7 +326,8 @@ namespace PacMan.Scenes
                     int nextRow = current.row + direction.row;
                     int nextColumn = current.column + direction.column;
                     if (nextRow < 0 || nextRow >= map.Rows || nextColumn < 0 || nextColumn >= map.Columns ||
-                        previous[nextRow, nextColumn].HasValue || map.Grid[nextRow, nextColumn] == '#')
+                        previous[nextRow, nextColumn].HasValue || map.Grid[nextRow, nextColumn] == '#' ||
+                        (nextRow == player.Row && nextColumn == player.Col))
                         continue;
                     previous[nextRow, nextColumn] = current;
                     queue.Enqueue((nextRow, nextColumn));
@@ -356,6 +367,25 @@ namespace PacMan.Scenes
             float dx = ghost.PixelX - player.PixelX;
             float dy = ghost.PixelY - player.PixelY;
             return dx * dx + dy * dy;
+        }
+        private void MovePlayer(Player mover, Player? other, float dt)
+        {
+            bool blocks = other != null
+                && other.Lives > 0
+                && collision != null && !collision.IsPlayerDying(other)
+                && (other.Row != mover.Row || other.Col != mover.Col);   // đang trùng ô thì không chặn, tránh kẹt cứng
+
+            char saved = ' ';
+            if (blocks)
+            {
+                saved = map.Grid[other!.Row, other.Col];
+                map.Grid[other.Row, other.Col] = '#';
+            }
+
+            mover.Update(dt, map.Grid);
+
+            if (blocks)
+                map.Grid[other!.Row, other.Col] = saved;
         }
     }
 }
