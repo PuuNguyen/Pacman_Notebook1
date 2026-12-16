@@ -236,6 +236,12 @@ namespace WinFormsApp1
             File.WriteAllText(filePath, JsonSerializer.Serialize(scores));
         }
 
+        public static int GetBestScore(string mapName)
+        {
+            LoadBestScores().TryGetValue(Path.GetFileNameWithoutExtension(mapName), out int best);
+            return best;
+        }
+
         private static Dictionary<string, int> LoadBestScores()
         {
             try
@@ -434,11 +440,21 @@ namespace WinFormsApp1
         {
             string? path = GetSelectedPath();
             if (path == null) return;
+            OpenMap(path, (GameMode)gameModeComboBox.SelectedIndex);
+        }
 
+        private void OpenMap(string path, GameMode mode)
+        {
             try
             {
                 var map = Map.FromFile(path);
-                new MapViewForm(map, Path.GetFileName(path), (GameMode)gameModeComboBox.SelectedIndex, accountName).Show(this);
+                var view = new MapViewForm(map, Path.GetFileName(path), mode, accountName);
+                view.FormClosed += (s, e) =>
+                {
+                    if (view.ReplayRequested && !IsDisposed)
+                        OpenMap(path, mode);
+                };
+                view.Show(this);
             }
             catch (Exception ex)
             {

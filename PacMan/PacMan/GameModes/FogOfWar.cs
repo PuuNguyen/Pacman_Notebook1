@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Collections.Generic;
 
 namespace PacMan.GameModes
 {
@@ -57,17 +58,21 @@ namespace PacMan.GameModes
 
         /// <param name="center">Tâm Pacman (pixel)</param>
         /// <param name="map">Hình chữ nhật bao toàn bộ map (pixel)</param>
-        public void Update(float dt, PointF center, RectangleF map)
+        public void Update(float dt, IReadOnlyList<PointF> centers, RectangleF map)
         {
             if (State == FogState.Preview)
             {
                 timer += dt;
                 if (timer < PreviewTime) return;
 
-                // Vòng tròn đủ lớn để phủ hết map (kể cả viền mờ) lúc bắt đầu thu
-                float dx = Math.Max(center.X - map.Left, map.Right - center.X);
-                float dy = Math.Max(center.Y - map.Top, map.Bottom - center.Y);
-                float maxRadius = MathF.Sqrt(dx * dx + dy * dy) / (1f - SoftEdge);
+                // Vòng tròn đủ lớn để phủ hết map từ MỌI tâm sáng
+                float maxRadius = 0f;
+                foreach (PointF c in centers)
+                {
+                    float dx = Math.Max(c.X - map.Left, map.Right - c.X);
+                    float dy = Math.Max(c.Y - map.Top, map.Bottom - c.Y);
+                    maxRadius = Math.Max(maxRadius, MathF.Sqrt(dx * dx + dy * dy) / (1f - SoftEdge));
+                }
                 maxRadius = Math.Max(maxRadius, boostRadius + 1f);
                 radius = maxRadius;
                 closeSpeed = (maxRadius - minRadius) / CloseTime;
@@ -80,44 +85,57 @@ namespace PacMan.GameModes
 
             if (State == FogState.Closing)
             {
-                // Đang ăn S thì sương mù tạm dừng thu
                 if (!boosted)
                     radius = Math.Max(minRadius, radius - closeSpeed * dt);
                 if (radius <= minRadius) State = FogState.Playing;
                 return;
             }
 
-            // Playing: nở/co về bán kính mục tiêu
             float target = boosted ? boostRadius : minRadius;
             if (radius < target) radius = Math.Min(target, radius + growSpeed * dt);
             else if (radius > target) radius = Math.Max(target, radius - shrinkSpeed * dt);
         }
 
         /// <summary>Vẽ sau cùng (sau map, ma, Pacman).</summary>
-        public void Draw(Graphics g, PointF center, RectangleF map)
+        private static RectangleF Circle(PointF c, float r) => new(c.X - r, c.Y - r, r * 2, r * 2);
+        public void Draw(Graphics g, IReadOnlyList<PointF> centers, RectangleF map)
         {
             if (State == FogState.Preview) return;
 
             GraphicsState saved = g.Save();
             g.SetClip(map);
 
-            var circle = new RectangleF(center.X - radius, center.Y - radius, radius * 2, radius * 2);
-
-            // 1. Đen kịt ngoài vòng tròn
-            using (var outside = new GraphicsPath(FillMode.Alternate))
+            // 1. Đen kịt ngoài hợp của các vòng tròn
+            using (var dark = new Region(map))
             {
-                outside.AddRectangle(map);
-                outside.AddEllipse(RectangleF.Inflate(circle, -1f, -1f));
-                g.FillPath(Brushes.Black, outside);
+                foreach (PointF c in centers)
+                {
+                    using var hole = new GraphicsPath();
+                    hole.AddEllipse(Circle(c, radius - 1f));
+                    dark.Exclude(hole);
+                }
+                g.FillRegion(Brushes.Black, dark);
             }
 
-            // 2. Viền mờ trong vòng tròn (0 = mép ngoài, 1 = tâm)
-            using (var inside = new GraphicsPath())
+            // 2. Viền mờ của từng vòng (không đè lên lõi sáng của vòng khác)
+            float coreRadius = radius * (1f - SoftEdge);
+            for (int i = 0; i < centers.Count; i++)
             {
-                inside.AddEllipse(circle);
+                GraphicsState ringState = g.Save();
+                for (int j = 0; j < centers.Count; j++)
+                {
+                    if (j == i) continue;
+                    using var core = new GraphicsPath();
+                    core.AddEllipse(Circle(centers[j], coreRadius));
+                    using var coreRegion = new Region(core);
+                    g.ExcludeClip(coreRegion);
+                }
+
+                using var inside = new GraphicsPath();
+                inside.AddEllipse(Circle(centers[i], radius));
                 using var brush = new PathGradientBrush(inside)
                 {
-                    CenterPoint = center,
+                    CenterPoint = centers[i],
                     InterpolationColors = new ColorBlend
                     {
                         Positions = new[] { 0f, SoftEdge, 1f },
@@ -125,6 +143,7 @@ namespace PacMan.GameModes
                     }
                 };
                 g.FillPath(brush, inside);
+                g.Restore(ringState);
             }
 
             g.Restore(saved);
