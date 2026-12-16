@@ -149,6 +149,12 @@ namespace PacMan.Scenes
                 }
             }
 
+            var starts = new List<(int row, int col)> { (player.Row, player.Col) };
+            if (secondPlayer != null)
+                starts.Add((secondPlayer.Row, secondPlayer.Col));
+            CollisionSystem newCollision = new CollisionSystem(map, players, ghosts, random, starts);
+            collision = newCollision;
+
             if (bossGhost != null)
             {
                 bossMode = new Level4BossMode(
@@ -157,13 +163,10 @@ namespace PacMan.Scenes
                     ghosts,
                     ghostSprites,
                     strategyFactory,
-                    random);
+                    random,
+                    newCollision.RegisterGhostStart);
             }
 
-            var starts = new List<(int row, int col)> { (player.Row, player.Col) };
-            if (secondPlayer != null)
-                starts.Add((secondPlayer.Row, secondPlayer.Col));
-            collision = new CollisionSystem(map, players, ghosts, random, starts);
             if (fog != null)
             {
                 fog.Reset();

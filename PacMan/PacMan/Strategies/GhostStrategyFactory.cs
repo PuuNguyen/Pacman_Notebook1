@@ -37,7 +37,7 @@ namespace PacMan.Strategies
                 'G' => new RandomGhostMovementStrategy(),
                 'R' => new RandomGhostMovementStrategy(),
                 'O' => new RandomGhostMovementStrategy(),
-                'Y' => new RandomGhostMovementStrategy(),
+                'Y' => new ChaseDFSGhostMovementStrategy(),
                 _ => new RandomGhostMovementStrategy()
             };
         }
@@ -51,9 +51,9 @@ namespace PacMan.Strategies
             return ghostType => ghostType switch
             {
                 'G' => new RandomGhostMovementStrategy(),
-                'R' => CreateChaseOrFallback(ref chaseCount, useHybrid: false),
-                'O' => new AmbushGhostMovementStrategy(),
-                'Y' => CreateChaseOrFallback(ref chaseCount, useHybrid: true),
+                'R' => new RandomGhostMovementStrategy(),
+                'O' => new RandomGhostMovementStrategy(),
+                'Y' => new ChaseDFSGhostMovementStrategy(),
                 _ => new RandomGhostMovementStrategy()
             };
         }
@@ -67,9 +67,9 @@ namespace PacMan.Strategies
             return ghostType => ghostType switch
             {
                 'G' => new RandomGhostMovementStrategy(),
-                'R' => CreateChaseOrFallback(ref chaseCount, useHybrid: false),
-                'O' => new AmbushGhostMovementStrategy(),
-                'Y' => CreateChaseOrFallback(ref chaseCount, useHybrid: true),
+                'R' => new RandomGhostMovementStrategy(),
+                'O' => new RandomGhostMovementStrategy(),
+                'Y' => new ChaseDFSGhostMovementStrategy(),
                 _ => new RandomGhostMovementStrategy()
             };
         }

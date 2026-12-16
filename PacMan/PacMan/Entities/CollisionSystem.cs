@@ -11,6 +11,7 @@ namespace PacMan.Entities
         private readonly IReadOnlyList<Ghost> ghosts;
         private readonly Random random;
         private readonly (int row, int col)[] starts;
+        private readonly Dictionary<Ghost, (int row, int col)> ghostStarts;
         private readonly float[] deathTimers;
         private readonly float[] invincibilityTimers;
         private int dotsRemaining;
@@ -35,6 +36,11 @@ namespace PacMan.Entities
             this.starts = new (int row, int col)[starts.Count];
             for (int i = 0; i < starts.Count; i++)
                 this.starts[i] = starts[i];
+            ghostStarts = new Dictionary<Ghost, (int row, int col)>();
+            foreach (Ghost ghost in ghosts)
+            {
+                ghostStarts[ghost] = (ghost.Row, ghost.Col);
+            }
             deathTimers = new float[players.Count];
             invincibilityTimers = new float[players.Count];
             foreach (char c in map.Grid)
@@ -66,7 +72,9 @@ namespace PacMan.Entities
 
                 if (invincibilityTimers[playerIndex] > 0f)
                     invincibilityTimers[playerIndex] -= dt;
+
                 EatItem(player);
+
                 foreach (Ghost ghost in ghosts)
                 {
                     if (ghost.IsDefeated)
@@ -158,6 +166,7 @@ namespace PacMan.Entities
                 if (--player.Lives <= 0)
                     return;
                 deathTimers[playerIndex] = Player.DeathDuration;
+                RespawnGhosts();
             }
         }
 
@@ -170,6 +179,20 @@ namespace PacMan.Entities
                 if (Math.Abs(row - player.Row) + Math.Abs(column - player.Col) < 6) continue;
                 ghost.SpawnAt(row, column);
                 return;
+            }
+        }
+        public void RegisterGhostStart(Ghost ghost)
+        {
+            ghostStarts[ghost] = (ghost.Row, ghost.Col);
+        }
+        private void RespawnGhosts()
+        {
+            foreach (Ghost ghost in ghosts)
+            {
+                if (!ghostStarts.TryGetValue(ghost, out var start))
+                    continue;
+
+                ghost.SpawnAt(start.row, start.col);
             }
         }
 
