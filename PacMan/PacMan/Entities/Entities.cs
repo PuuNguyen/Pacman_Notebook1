@@ -17,6 +17,8 @@ namespace PacMan.Entities
         public int DirY { get; set; }
         public int DesiredDirX { get; set; }
         public int DesiredDirY { get; set; }
+        protected int FacingX { get; private set; } = 1;
+        protected int FacingY { get; private set; }
 
         protected Entities(int tileSize, float speed)
         {
@@ -34,6 +36,8 @@ namespace PacMan.Entities
             DirY = 0;
             DesiredDirX = 0;
             DesiredDirY = 0;
+            FacingX = 1;
+            FacingY = 0;
         }
 
         public abstract void Update(float dt, char[,] grid);
@@ -68,6 +72,9 @@ namespace PacMan.Entities
             if (DirX == 0 && DirY == 0)
                 return false;
 
+            FacingX = DirX;
+            FacingY = DirY;
+
             int targetColumn = Col + DirX;
             int targetRow = Row + DirY;
 
@@ -93,6 +100,31 @@ namespace PacMan.Entities
             }
 
             return true;
+        }
+
+        protected void DrawOrientedSprite(Graphics g, Image sprite, RectangleF rectangle)
+        {
+            var state = g.Save();
+            try
+            {
+                float centerX = rectangle.Left + rectangle.Width / 2f;
+                float centerY = rectangle.Top + rectangle.Height / 2f;
+                g.TranslateTransform(centerX, centerY);
+
+                if (FacingX < 0)
+                    g.ScaleTransform(-1f, 1f);
+                else if (FacingY < 0)
+                    g.RotateTransform(-90f);
+                else if (FacingY > 0)
+                    g.RotateTransform(90f);
+
+                g.DrawImage(sprite, -rectangle.Width / 2f, -rectangle.Height / 2f,
+                    rectangle.Width, rectangle.Height);
+            }
+            finally
+            {
+                g.Restore(state);
+            }
         }
     }
 }

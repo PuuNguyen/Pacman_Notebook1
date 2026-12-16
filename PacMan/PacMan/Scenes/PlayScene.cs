@@ -149,6 +149,12 @@ namespace PacMan.Scenes
                 }
             }
 
+            var starts = new List<(int row, int col)> { (player.Row, player.Col) };
+            if (secondPlayer != null)
+                starts.Add((secondPlayer.Row, secondPlayer.Col));
+            CollisionSystem newCollision = new CollisionSystem(map, players, ghosts, random, starts);
+            collision = newCollision;
+
             if (bossGhost != null)
             {
                 bossMode = new Level4BossMode(
@@ -157,13 +163,10 @@ namespace PacMan.Scenes
                     ghosts,
                     ghostSprites,
                     strategyFactory,
-                    random);
+                    random,
+                    newCollision.RegisterGhostStart);
             }
 
-            var starts = new List<(int row, int col)> { (player.Row, player.Col) };
-            if (secondPlayer != null)
-                starts.Add((secondPlayer.Row, secondPlayer.Col));
-            collision = new CollisionSystem(map, players, ghosts, random, starts);
             if (fog != null)
             {
                 fog.Reset();
@@ -275,44 +278,18 @@ namespace PacMan.Scenes
 
         private (int row, int column) FindSecondPlayerSpawn()
         {
-            var distances = new int[map.Rows, map.Columns];
             for (int row = 0; row < map.Rows; row++)
-                for (int column = 0; column < map.Columns; column++)
-                    distances[row, column] = -1;
-
-            var queue = new Queue<(int row, int column)>();
-            queue.Enqueue((player.Row, player.Col));
-            distances[player.Row, player.Col] = 0;
-            (int row, int column) best = (-1, -1);
-            int bestDistance = -1;
-            (int row, int column)[] directions = { (0, 1), (1, 0), (0, -1), (-1, 0) };
-
-            while (queue.Count > 0)
             {
-                var current = queue.Dequeue();
-                char tile = map.Grid[current.row, current.column];
-                if ((current.row != player.Row || current.column != player.Col) &&
-                    tile != '#' && tile is not ('G' or 'R' or 'O' or 'Y') && distances[current.row, current.column] > bestDistance)
+                for (int column = map.Columns - 1; column >= 0; column--)
                 {
-                    best = current;
-                    bestDistance = distances[current.row, current.column];
-                }
-
-                foreach (var direction in directions)
-                {
-                    int nextRow = current.row + direction.row;
-                    int nextColumn = current.column + direction.column;
-                    if (nextRow < 0 || nextRow >= map.Rows || nextColumn < 0 || nextColumn >= map.Columns ||
-                        distances[nextRow, nextColumn] >= 0 || map.Grid[nextRow, nextColumn] == '#')
-                        continue;
-                    distances[nextRow, nextColumn] = distances[current.row, current.column] + 1;
-                    queue.Enqueue((nextRow, nextColumn));
+                    char tile = map.Grid[row, column];
+                    bool isPlayerSpawn = row == player.Row && column == player.Col;
+                    if (tile != '#' && !ghostSprites.ContainsKey(tile) && !isPlayerSpawn)
+                        return (row, column);
                 }
             }
 
-            if (bestDistance < 2)
-                throw new InvalidOperationException("Bản đồ không có đủ không gian để đặt Pac-Man thứ hai.");
-            return best;
+            throw new InvalidOperationException("Bản đồ không có vị trí hợp lệ để đặt Pac-Man thứ hai.");
         }
 
         private (int dx, int dy) ChooseComputerDirection(Player computer)

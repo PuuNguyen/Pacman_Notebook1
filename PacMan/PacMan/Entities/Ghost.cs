@@ -111,7 +111,7 @@ namespace PacMan.Entities
 
             var rectangle = new RectangleF(PixelX, PixelY, TileSize, TileSize);
             g.FillRectangle(Brushes.Black, rectangle);
-            g.DrawImage(sprite, rectangle);
+            DrawOrientedSprite(g, sprite, rectangle);
         }
     }
 }

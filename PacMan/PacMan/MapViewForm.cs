@@ -319,6 +319,8 @@ namespace WinFormsApp1
             ImageAnimator.UpdateFrames(bossGhostImage);
             ImageAnimator.UpdateFrames(whiteGhostImage);
             using var floorBrush = new SolidBrush(Color.Black);
+            using var wallBrush = new SolidBrush(Color.Blue);
+            using var wallBorderPen = new Pen(Color.Black);
 
             for (int row = 0; row < map.Rows; row++)
             {
@@ -329,7 +331,8 @@ namespace WinFormsApp1
                     switch (tile)
                     {
                         case '#':
-                            g.FillRectangle(Brushes.Blue, rect);
+                            g.FillRectangle(wallBrush, rect);
+                            g.DrawRectangle(wallBorderPen, rect.X, rect.Y, rect.Width - 1, rect.Height - 1);
                             break;
 
                         case '.':
@@ -380,6 +383,7 @@ namespace WinFormsApp1
                 }
             }
 
+            playScene.Render(g);
             DrawHearts(g);
         }
 

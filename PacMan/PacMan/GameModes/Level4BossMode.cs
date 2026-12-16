@@ -11,7 +11,7 @@ namespace PacMan.GameModes
     {
         private const float BossMinionSpawnDelay = 1f;
         private const int BossMinionCount = 3;
-        private const float RageItemRespawnDelay = 35f;
+        private const float RageItemRespawnDelay = 30f;
 
         private readonly Map map;
         private readonly IReadOnlyList<Player> players;
@@ -25,6 +25,7 @@ namespace PacMan.GameModes
         private bool minionsSpawned;
         private bool rageItemSpawned;
         private bool rageModeWasActive;
+        private readonly Action<Ghost>? registerGhostStart;
 
         public Level4BossMode(
             Map map,
@@ -32,7 +33,8 @@ namespace PacMan.GameModes
             List<Ghost> ghosts,
             IReadOnlyDictionary<char, Image> ghostSprites,
             Func<char, IGhostMovementStrategy> strategyFactory,
-            Random random)
+            Random random,
+            Action<Ghost>? registerGhostStart = null)
         {
             this.map = map ?? throw new ArgumentNullException(nameof(map));
             this.players = players ?? throw new ArgumentNullException(nameof(players));
@@ -42,6 +44,7 @@ namespace PacMan.GameModes
             this.ghostSprites = ghostSprites ?? throw new ArgumentNullException(nameof(ghostSprites));
             this.strategyFactory = strategyFactory ?? throw new ArgumentNullException(nameof(strategyFactory));
             this.random = random ?? throw new ArgumentNullException(nameof(random));
+            this.registerGhostStart = registerGhostStart;
 
             boss = FindBoss(ghosts) ?? throw new ArgumentException(
                 "Level4BossMode cần một Boss trong danh sách Ghost.", nameof(ghosts));
@@ -92,6 +95,7 @@ namespace PacMan.GameModes
                     random,
                     isBossMinion: true);
                 minion.SpawnAt(position.row, position.column);
+                registerGhostStart?.Invoke(minion);
                 minion.SetPlayerTarget(players[0]);
                 ghosts.Add(minion);
             }
