@@ -11,7 +11,7 @@ namespace PacMan.GameModes
     {
         private const float BossMinionSpawnDelay = 1f;
         private const int BossMinionCount = 3;
-        private const float RageItemRespawnDelay = 35f;
+        private const float RageItemRespawnDelay = 30f;
 
         private readonly Map map;
         private readonly IReadOnlyList<Player> players;

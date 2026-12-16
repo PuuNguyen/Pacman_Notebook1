@@ -64,7 +64,7 @@ namespace PacMan.Entities
                     {
                         var start = starts[playerIndex];
                         player.SpawnAt(start.row, start.col);
-                        player.Freeze(Player.FreezeDuration);
+                        RespawnGhosts();
                         invincibilityTimers[playerIndex] = Player.InvincibleDuration;
                     }
                     continue;
@@ -166,7 +166,7 @@ namespace PacMan.Entities
                 if (--player.Lives <= 0)
                     return;
                 deathTimers[playerIndex] = Player.DeathDuration;
-                RespawnGhosts();
+                FreezeGhosts(Player.DeathDuration);
             }
         }
 
@@ -194,6 +194,12 @@ namespace PacMan.Entities
 
                 ghost.SpawnAt(start.row, start.col);
             }
+        }
+
+        private void FreezeGhosts(float seconds)
+        {
+            foreach (Ghost ghost in ghosts)
+                ghost.Stun(seconds);
         }
 
         private int GetPlayerIndex(Player player)

@@ -8,7 +8,7 @@ namespace PacMan.Entities
         public const int MaxLives = 3;
         public int Lives { get; set; } = 3;
         public int Score { get; set; } = 0;
-        public const float PowerDuration = 3f;
+        public const float PowerDuration = 10f;
         public const float InvincibleDuration = 2f;
         public const float FreezeDuration = 1f;
         public const float DeathDuration = 1.5f;
