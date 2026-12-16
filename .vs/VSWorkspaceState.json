@@ -3,8 +3,9 @@
     "",
     "\\PacMan",
     "\\PacMan\\PacMan",
+    "\\PacMan\\PacMan\\Scenes",
     "\\PacMan\\PacMan\\Strategies"
   ],
-  "SelectedNode": "\\PacMan\\PacMan\\Strategies\\GhostStrategyFactory.cs",
+  "SelectedNode": "\\PacMan\\PacMan\\Scenes\\PlayScene.cs",
   "PreviewInSolutionExplorer": false
 }
