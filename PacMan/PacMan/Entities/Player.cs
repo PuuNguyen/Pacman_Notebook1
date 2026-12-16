@@ -92,7 +92,7 @@ namespace PacMan.Entities
 
             if (sprite != null)
             {
-                g.DrawImage(sprite, rectangle);
+                DrawOrientedSprite(g, sprite, rectangle);
                 if (outlineColor.HasValue)
                 {
                     using var outline = new Pen(outlineColor.Value, 2);

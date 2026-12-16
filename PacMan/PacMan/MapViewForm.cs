@@ -383,6 +383,7 @@ namespace WinFormsApp1
                 }
             }
 
+            playScene.Render(g);
             DrawHearts(g);
         }
 

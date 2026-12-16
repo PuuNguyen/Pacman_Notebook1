@@ -82,7 +82,7 @@ namespace PacMan.Strategies
 
             return ghostType => ghostType switch
             {
-                'W' => CreateChaseOrFallback(ref chaseCount, useHybrid: true),
+                'W' => new RandomGhostMovementStrategy(),
                 'B' => new AmbushGhostMovementStrategy(),
                 _ => new RandomGhostMovementStrategy()
             };
