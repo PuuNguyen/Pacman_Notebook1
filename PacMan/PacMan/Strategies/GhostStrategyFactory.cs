@@ -30,7 +30,6 @@ namespace PacMan.Strategies
         private static Func<char, IGhostMovementStrategy>
             CreateMap1Strategy()
         {
-            int chaseCount = 0;
 
             return ghostType => ghostType switch
             {
@@ -46,7 +45,6 @@ namespace PacMan.Strategies
         private static Func<char, IGhostMovementStrategy>
             CreateMap2Strategy()
         {
-            int chaseCount = 0;
 
             return ghostType => ghostType switch
             {
@@ -62,7 +60,6 @@ namespace PacMan.Strategies
         private static Func<char, IGhostMovementStrategy>
             CreateMap3Strategy()
         {
-            int chaseCount = 0;
 
             return ghostType => ghostType switch
             {
@@ -78,7 +75,6 @@ namespace PacMan.Strategies
         private static Func<char, IGhostMovementStrategy>
             CreateMap4Strategy()
         {
-            int chaseCount = 0;
 
             return ghostType => ghostType switch
             {
