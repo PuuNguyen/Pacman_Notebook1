@@ -1,6 +1,6 @@
 using System;
 using System.Security.Cryptography;
-using Microsoft.Data.SqlClient;
+using LiteDB;
 
 namespace WinFormsApp1
 {
@@ -22,7 +22,7 @@ namespace WinFormsApp1
             {
                 Provider.CreateAccount(username, salt, hash);
             }
-            catch (SqlException exception) when (exception.Number is 2601 or 2627)
+            catch (LiteException exception) when (exception.ErrorCode == LiteException.INDEX_DUPLICATE_KEY)
             {
                 throw new ArgumentException("Tên tài khoản này đã được sử dụng.", exception);
             }

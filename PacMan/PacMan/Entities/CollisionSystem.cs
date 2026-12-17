@@ -19,6 +19,10 @@ namespace PacMan.Entities
         public bool IsDying => IsPlayerDying(players[0]);
 
         public event Action? LightCollected;
+        public event Action? CoinCollected;
+        public event Action? PowerItemCollected;
+        public event Action? GhostEaten;
+        public event Action? PlayerDied;
         public bool LightMode { get; set; }
 
         public bool IsGameOver { get; private set; }
@@ -122,6 +126,7 @@ namespace PacMan.Entities
             {
                 map.Grid[player.Row, player.Col] = ' ';
                 player.Score += 10;
+                CoinCollected?.Invoke();
                 if (--dotsRemaining <= 0) IsLevelCleared = true;
             }
             else if (tile == 'A')
@@ -129,6 +134,7 @@ namespace PacMan.Entities
                 map.Grid[player.Row, player.Col] = ' ';
                 player.Score += 100;
                 player.ActivatePowerMode();
+                PowerItemCollected?.Invoke();
             }
             else if (tile == 'S')
             {
@@ -137,7 +143,10 @@ namespace PacMan.Entities
                 if (LightMode)
                     LightCollected?.Invoke();   // màn fog: S mở rộng vùng sáng
                 else
+                {
                     player.ActivatePowerMode();
+                    PowerItemCollected?.Invoke();
+                }
             }
         }
 
@@ -152,18 +161,23 @@ namespace PacMan.Entities
         {
             if (player.IsPowerMode)
             {
-                player.Heal();
-                player.Score += 200;
+                if (ghost.IsBoss && ghost.IsStunned)
+                    return;
+
                 if (ghost.IsBossMinion)
                     ghost.Defeat();
                 else if (ghost.IsBoss)
                     ghost.Stun(1.5f);
                 else
                     Respawn(ghost, player);
+
+                GhostEaten?.Invoke();
             }
             else if (invincibilityTimers[playerIndex] <= 0f)
             {
-                if (--player.Lives <= 0)
+                --player.Lives;
+                PlayerDied?.Invoke();
+                if (player.Lives <= 0)
                     return;
                 deathTimers[playerIndex] = Player.DeathDuration;
                 FreezeGhosts(Player.DeathDuration);

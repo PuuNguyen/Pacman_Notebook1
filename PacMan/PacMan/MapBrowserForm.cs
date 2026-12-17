@@ -1,3 +1,4 @@
+using PacMan.Core;
 using PacMan.Maps;
 using System;
 using System.Collections.Generic;
@@ -34,7 +35,7 @@ namespace WinFormsApp1
         private readonly Font _buttonFont = new("Consolas", 26, FontStyle.Regular, GraphicsUnit.Pixel);
 
         private readonly List<Rectangle> _cardRects = new();
-        private Rectangle _previewRect, _backRect, _playRect;
+        private Rectangle _previewRect, _backRect, _soundRect, _playRect;
         private int _selectedIndex;
         private int _hover = -1;
 
@@ -69,6 +70,7 @@ namespace WinFormsApp1
             _gameMode.Font = new Font("Consolas", 10, FontStyle.Bold);
             _gameMode.Items.AddRange(new object[] { "1 NGƯỜI", "2 NGƯỜI", "NGƯỜI VS MÁY" });
             _gameMode.SelectedIndex = 0;
+            _gameMode.SelectedIndexChanged += (s, e) => SoundManager.PlaySelect();
             _gameMode.Location = new Point(ClientSize.Width - 184, 46);
             _gameMode.Size = new Size(160, 30);
             Controls.Add(_gameMode);
@@ -123,6 +125,7 @@ namespace WinFormsApp1
 
             int buttonY = ClientSize.Height - 72;
             _backRect = new Rectangle(margin, buttonY, 160, 52);
+            _soundRect = new Rectangle(_backRect.Right + 16, buttonY, 190, 52);
             _playRect = new Rectangle(ClientSize.Width - margin - 220, buttonY, 220, 52);
 
             int previewX = margin + listWidth + 16;
@@ -224,6 +227,7 @@ namespace WinFormsApp1
                 ImageAnimator.UpdateFrames(sprite);
             DrawPreview(g);
             DrawButton(g, _backRect, "Back", filled: false, hot: _hover == -2);
+            DrawButton(g, _soundRect, SoundManager.IsMuted ? "SFX: OFF" : "SFX: ON", filled: false, hot: _hover == -4);
             DrawButton(g, _playRect, "Play map", filled: true, hot: _hover == -3);
         }
 
@@ -262,18 +266,19 @@ namespace WinFormsApp1
                 string name = Path.GetFileNameWithoutExtension(_mapPaths[i]);
                 DrawText(g, name, _bodyFont, Pac, new Point(r.X + 120, r.Y + 20));
 
+                int bestScore = 0;
                 try
                 {
-                    Map map = Map.FromFile(_mapPaths[i]);
-                    DrawText(g, $"{map.Columns}x{map.Rows} tiles", _smallFont, Dim,
-                        new Point(r.X + 120, r.Y + 50));
+                    int round = Provider.GetRoundNumber(_mapPaths[i]);
+                    if (_bestScores.TryGetValue(round, out int savedScore))
+                        bestScore = savedScore;
                 }
-                catch (Exception ex) when (ex is IOException || ex is ArgumentException ||
-                                           ex is UnauthorizedAccessException)
+                catch (ArgumentException)
                 {
-                    DrawText(g, "Invalid map", _smallFont, Dim,
-                        new Point(r.X + 120, r.Y + 50));
                 }
+
+                DrawText(g, $"Best {bestScore:N0}", _smallFont, Dim,
+                    new Point(r.X + 120, r.Y + 50));
             }
 
             if (_mapPaths.Count == 0)
@@ -339,9 +344,17 @@ namespace WinFormsApp1
 
             int coins = map.Grid.Cast<char>().Count(tile => tile == '.');
             int ghosts = map.Grid.Cast<char>().Count(tile => tile is 'R' or 'G' or 'O' or 'Y' or 'B' or 'W');
-            int round = Provider.GetRoundNumber(_mapPaths[_selectedIndex]);
-            int bestScore = _bestScores[round];
-            string info = $"Size {map.Columns}x{map.Rows}   Coins {coins}   Ghosts {ghosts}   Best {bestScore:N0}";
+            int bestScore = 0;
+            try
+            {
+                int round = Provider.GetRoundNumber(_mapPaths[_selectedIndex]);
+                if (_bestScores.TryGetValue(round, out int savedScore))
+                    bestScore = savedScore;
+            }
+            catch (ArgumentException)
+            {
+            }
+            string info = $"Best {bestScore:N0}   Coins {coins}   Ghosts {ghosts}";
             DrawText(g, info, _smallFont, Dim,
                 new Point(_previewRect.X + 18, _previewRect.Bottom - 38));
         }
@@ -425,11 +438,21 @@ namespace WinFormsApp1
             base.OnMouseClick(e);
             int hit = HitTest(e.Location);
             if (hit >= 0)
-                SelectMap(hit);
+                SelectMap(hit, playSound: true, forceSound: true);
             else if (hit == -2)
+            {
+                SoundManager.PlayBack();
                 Close();
+            }
             else if (hit == -3)
+            {
+                SoundManager.PlayClick();
                 Play();
+            }
+            else if (hit == -4)
+            {
+                ToggleBrowserSound();
+            }
         }
 
         private int HitTest(Point point)
@@ -439,6 +462,7 @@ namespace WinFormsApp1
                     return i;
             if (_backRect.Contains(point)) return -2;
             if (_playRect.Contains(point)) return -3;
+            if (_soundRect.Contains(point)) return -4;
             return -1;
         }
 
@@ -448,27 +472,43 @@ namespace WinFormsApp1
             {
                 case Keys.Up:
                 case Keys.Left:
-                    SelectMap(_selectedIndex - 1);
+                    SelectMap(_selectedIndex - 1, playSound: true);
                     return true;
                 case Keys.Down:
                 case Keys.Right:
-                    SelectMap(_selectedIndex + 1);
+                    SelectMap(_selectedIndex + 1, playSound: true);
                     return true;
                 case Keys.Enter:
+                    SoundManager.PlayClick();
                     Play();
                     return true;
                 case Keys.Escape:
+                    SoundManager.PlayBack();
                     Close();
+                    return true;
+                case Keys.M:
+                    ToggleBrowserSound();
                     return true;
             }
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
-        private void SelectMap(int index)
+        private void ToggleBrowserSound()
+        {
+            bool muted = SoundManager.ToggleMute();
+            if (!muted)
+                SoundManager.PlayClick();
+            Invalidate();
+        }
+
+        private void SelectMap(int index, bool playSound = false, bool forceSound = false)
         {
             if (_mapPaths.Count == 0)
                 return;
-            _selectedIndex = Math.Clamp(index, 0, _mapPaths.Count - 1);
+            int nextIndex = Math.Clamp(index, 0, _mapPaths.Count - 1);
+            if (playSound && (forceSound || nextIndex != _selectedIndex))
+                SoundManager.PlaySelect();
+            _selectedIndex = nextIndex;
             Invalidate();
         }
 
@@ -485,7 +525,16 @@ namespace WinFormsApp1
             {
                 Map map = Map.FromFile(_mapPaths[_selectedIndex]);
                 var mode = (GameMode)_gameMode.SelectedIndex;
-                new MapViewForm(map, _mapPaths[_selectedIndex], mode, _accountName).Show(this);
+                var mapView = new MapViewForm(map, _mapPaths[_selectedIndex], mode, _accountName);
+                mapView.FormClosed += (s, e) =>
+                {
+                    if (!IsDisposed)
+                    {
+                        _bestScores = Provider.GetBestScores(_accountName);
+                        Invalidate();
+                    }
+                };
+                mapView.Show(this);
             }
             catch (Exception ex) when (ex is IOException || ex is ArgumentException ||
                                        ex is UnauthorizedAccessException)

@@ -17,6 +17,7 @@ namespace PacMan.Entities
         public bool IsBoss { get; }
         public bool IsBossMinion { get; }
         public bool IsDefeated { get; private set; }
+        public bool IsStunned => stunnedTimer > 0f;
         public bool IsReadyForRespawn => IsDefeated && defeatRespawnTimer <= 0f;
         public bool IsSpawning { get; private set; }
 
@@ -54,8 +55,6 @@ namespace PacMan.Entities
                 return;
 
             stunnedTimer = Math.Max(stunnedTimer, seconds);
-            DirX = 0;
-            DirY = 0;
         }
 
         public void Defeat()
@@ -91,7 +90,7 @@ namespace PacMan.Entities
                 throw new InvalidOperationException("Ghost chưa được gán Player target.");
 
             float snapThreshold = Math.Max(2f, Speed * dt * 1.2f);
-            if (IsAtTileCenter(snapThreshold))
+            if (IsAtTileCenter(snapThreshold) || (DirX == 0 && DirY == 0))
             {
                 SnapToTileCenter();
                 (DirX, DirY) = movementStrategy.ChooseDirection(

@@ -18,13 +18,19 @@ namespace PacMan.GameModes
         private const float CloseTime = 5f;          // giây để sương mù thu từ ngoài vào
         private const float SoftEdge = 0.30f;        // độ mờ của viền
         private const float MinRadiusTiles = 4f;     // bán kính vùng sáng bình thường
-        private const float BoostRadiusTiles = 9f;   // bán kính khi đang mở rộng
-        private const float BoostDuration = 3f;      // thời gian mở rộng
+        private const float BoostRadiusTiles = 9f;   // bán kính khi ăn viên đầu
+        private const float ExtraBoostRadiusTiles = 2f; // cộng thêm mỗi viên nối tiếp
+        private const float MaxBoostRadiusTiles = 13f;  // trần bán kính tối đa
+        private const float BoostDuration = 3f;      // thời gian mở rộng ban đầu
+        private const float ExtraBoostDuration = 2f; // cộng thêm thời gian mỗi viên nối tiếp
+        private const float MaxBoostDuration = 6f;   // trần thời gian mở rộng tối đa
         private const float GrowTilesPerSec = 12f;   // tốc độ nở ra
         private const float ShrinkTilesPerSec = 6f;  // tốc độ co lại
 
         private readonly float minRadius;
         private readonly float boostRadius;
+        private readonly float extraBoostRadius;
+        private readonly float maxBoostRadius;
         private readonly float growSpeed;
         private readonly float shrinkSpeed;
 
@@ -32,6 +38,7 @@ namespace PacMan.GameModes
         private float radius;
         private float closeSpeed;
         private float boostTimer;
+        private float currentBoostRadius;
 
         public FogState State { get; private set; }
         public float PreviewRemaining => Math.Max(0f, PreviewTime - timer);
@@ -40,6 +47,8 @@ namespace PacMan.GameModes
         {
             minRadius = tileSize * MinRadiusTiles;
             boostRadius = tileSize * BoostRadiusTiles;
+            extraBoostRadius = tileSize * ExtraBoostRadiusTiles;
+            maxBoostRadius = tileSize * MaxBoostRadiusTiles;
             growSpeed = tileSize * GrowTilesPerSec;
             shrinkSpeed = tileSize * ShrinkTilesPerSec;
             Reset();
@@ -51,10 +60,31 @@ namespace PacMan.GameModes
             timer = 0f;
             boostTimer = 0f;
             radius = 0f;
+            currentBoostRadius = boostRadius;
         }
 
-        /// <summary>Gọi khi Pacman ăn viên S: mở rộng vùng sáng BoostDuration giây.</summary>
-        public void CollectLight() => boostTimer = BoostDuration;
+        /// <summary>Gọi khi Pacman ăn viên S: mở rộng vùng sáng, ăn nối tiếp sẽ cộng thêm có trần.</summary>
+        public void CollectLight()
+        {
+            bool isCombo = boostTimer > 0f || (State == FogState.Playing && radius > minRadius);
+            if (State == FogState.Closing && radius < boostRadius)
+                State = FogState.Playing;
+
+            if (isCombo)
+            {
+                currentBoostRadius = Math.Min(
+                    maxBoostRadius,
+                    Math.Max(boostRadius, currentBoostRadius) + extraBoostRadius);
+                boostTimer = Math.Min(
+                    MaxBoostDuration,
+                    boostTimer > 0f ? boostTimer + ExtraBoostDuration : BoostDuration);
+            }
+            else
+            {
+                currentBoostRadius = boostRadius;
+                boostTimer = BoostDuration;
+            }
+        }
 
         /// <param name="center">Tâm Pacman (pixel)</param>
         /// <param name="map">Hình chữ nhật bao toàn bộ map (pixel)</param>
@@ -85,15 +115,26 @@ namespace PacMan.GameModes
 
             if (State == FogState.Closing)
             {
-                if (!boosted)
+                if (boosted)
+                {
+                    if (radius < currentBoostRadius)
+                        State = FogState.Playing;
+                }
+                else
+                {
                     radius = Math.Max(minRadius, radius - closeSpeed * dt);
-                if (radius <= minRadius) State = FogState.Playing;
+                    if (radius <= minRadius)
+                        State = FogState.Playing;
+                }
                 return;
             }
 
-            float target = boosted ? boostRadius : minRadius;
+            float target = boosted ? currentBoostRadius : minRadius;
             if (radius < target) radius = Math.Min(target, radius + growSpeed * dt);
             else if (radius > target) radius = Math.Max(target, radius - shrinkSpeed * dt);
+
+            if (!boosted && radius <= minRadius)
+                currentBoostRadius = boostRadius;
         }
 
         /// <summary>Vẽ sau cùng (sau map, ma, Pacman).</summary>
