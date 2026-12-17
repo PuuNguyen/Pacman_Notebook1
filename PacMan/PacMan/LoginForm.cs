@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using Microsoft.Data.SqlClient;
 
 namespace WinFormsApp1
 {
@@ -107,16 +108,21 @@ namespace WinFormsApp1
                     return;
                 }
 
-                Hide();
                 using (var browser = new MapBrowserForm(username))
+                {
+                    Hide();
                     browser.ShowDialog(this);
-                Show();
+                    Show();
+                }
                 passwordTextBox.Clear();
                 messageLabel.Text = string.Empty;
             }
+            catch (SqlException exception)
+            {
+                messageLabel.Text = "Không kết nối được SQL Server: " + exception.Message;
+            }
             catch (Exception exception) when (exception is ArgumentException || exception is IOException ||
-                                             exception is UnauthorizedAccessException || exception is System.Text.Json.JsonException ||
-                                             exception is FormatException)
+                                             exception is UnauthorizedAccessException || exception is FormatException)
             {
                 messageLabel.Text = exception.Message;
             }

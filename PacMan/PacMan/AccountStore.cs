@@ -1,18 +1,12 @@
 using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Security.Cryptography;
-using System.Text.Json;
+using Microsoft.Data.SqlClient;
 
 namespace WinFormsApp1
 {
     internal static class AccountStore
     {
         private const int Iterations = 210_000;
-        private static readonly string FilePath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "PacMan",
-            "accounts.json");
 
         public static void Register(string username, string password)
         {
@@ -22,47 +16,25 @@ namespace WinFormsApp1
             if (password.Length < 8)
                 throw new ArgumentException("Mật khẩu cần có ít nhất 8 ký tự.");
 
-            Dictionary<string, Account> accounts = Load();
-            if (accounts.ContainsKey(username))
-                throw new ArgumentException("Tên tài khoản này đã được sử dụng.");
-
             byte[] salt = RandomNumberGenerator.GetBytes(16);
             byte[] hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, Iterations, HashAlgorithmName.SHA256, 32);
-            accounts.Add(username, new Account(Convert.ToHexString(salt), Convert.ToHexString(hash)));
-            Save(accounts);
+            try
+            {
+                Provider.CreateAccount(username, salt, hash);
+            }
+            catch (SqlException exception) when (exception.Number is 2601 or 2627)
+            {
+                throw new ArgumentException("Tên tài khoản này đã được sử dụng.", exception);
+            }
         }
 
         public static bool Authenticate(string username, string password)
         {
-            Dictionary<string, Account> accounts = Load();
-            if (!accounts.TryGetValue(username.Trim(), out Account? account))
+            if (!Provider.TryGetAccountCredentials(username, out byte[] salt, out byte[] expected))
                 return false;
 
-            byte[] salt = Convert.FromHexString(account.Salt);
-            byte[] expected = Convert.FromHexString(account.PasswordHash);
             byte[] actual = Rfc2898DeriveBytes.Pbkdf2(password, salt, Iterations, HashAlgorithmName.SHA256, expected.Length);
             return CryptographicOperations.FixedTimeEquals(actual, expected);
-        }
-
-        private static Dictionary<string, Account> Load()
-        {
-            if (!File.Exists(FilePath))
-                return new Dictionary<string, Account>(StringComparer.OrdinalIgnoreCase);
-
-            string json = File.ReadAllText(FilePath);
-            Dictionary<string, Account>? stored = JsonSerializer.Deserialize<Dictionary<string, Account>>(json);
-            return stored == null
-                ? throw new InvalidDataException("Tệp tài khoản bị lỗi định dạng.")
-                : new Dictionary<string, Account>(stored, StringComparer.OrdinalIgnoreCase);
-        }
-
-        private static void Save(Dictionary<string, Account> accounts)
-        {
-            string directory = Path.GetDirectoryName(FilePath)!;
-            Directory.CreateDirectory(directory);
-            string temporaryPath = FilePath + ".tmp";
-            File.WriteAllText(temporaryPath, JsonSerializer.Serialize(accounts));
-            File.Move(temporaryPath, FilePath, true);
         }
 
         private static bool IsValidUsername(string username)
@@ -73,18 +45,5 @@ namespace WinFormsApp1
             return true;
         }
 
-        private sealed class Account
-        {
-            public string Salt { get; set; } = string.Empty;
-            public string PasswordHash { get; set; } = string.Empty;
-
-            public Account() { }
-
-            public Account(string salt, string passwordHash)
-            {
-                Salt = salt;
-                PasswordHash = passwordHash;
-            }
-        }
     }
 }
