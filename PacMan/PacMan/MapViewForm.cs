@@ -7,7 +7,7 @@ using PacMan.Entities;
 using PacMan.Scenes;
 using PacMan.Strategies;
 using PacMan.Maps;
-using Microsoft.Data.SqlClient;
+using LiteDB;
 
 namespace WinFormsApp1
 {
@@ -44,6 +44,7 @@ namespace WinFormsApp1
         private readonly Label? timerLabel;
         private readonly Label rageModeLabel;
         private readonly ProgressBar rageModeProgressBar;
+        private readonly Label soundLabel;
         private readonly Image heartImage;
         private readonly bool timedChallenge;
         private readonly bool hasOpponent;
@@ -205,6 +206,21 @@ namespace WinFormsApp1
             rageModeProgressBar.Location = new Point(
                 rageModeLabel.Right + 10, map.Rows * TileSize + (hasOpponent ? 68 : 40));
 
+            soundLabel = new Label
+            {
+                AutoSize = true,
+                Font = GameFonts.Hud,
+                Cursor = Cursors.Hand,
+                UseCompatibleTextRendering = true
+            };
+            Controls.Add(soundLabel);
+            soundLabel.Click += (s, e) =>
+            {
+                SoundManager.ToggleMute();
+                UpdateSoundLabel();
+            };
+            UpdateSoundLabel();
+
             playScene.Won += () => BeginInvoke(() => EndGame(BuildResultMessage("Đã thu thập hết điểm!"), "Kết quả"));
             playScene.Lost += () => BeginInvoke(() => EndGame(
                 BuildResultMessage(playScene.HasTimedOut ? "Hết thời gian!" : "Game Over! Ma đã bắt hết người chơi."),
@@ -219,11 +235,25 @@ namespace WinFormsApp1
             StartPosition = FormStartPosition.CenterScreen;
             KeyPreview = true;
             Paint += (s, e) => DrawMap(e.Graphics);
-            KeyDown += (s, e) => input.KeyDown(e.KeyCode);
+            KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.M)
+                {
+                    SoundManager.ToggleMute();
+                    UpdateSoundLabel();
+                    return;
+                }
+
+                input.KeyDown(e.KeyCode);
+            };
             KeyUp += (s, e) => input.KeyUp(e.KeyCode);
 
             gameLoop = new GameLoop(this, playScene);
-            Shown += (s, e) => gameLoop.Start();
+            Shown += (s, e) =>
+            {
+                SoundManager.PlayStart();
+                gameLoop.Start();
+            };
 
             ImageAnimator.Animate(pacmanImage, FrameChanged);
             ImageAnimator.Animate(greenGhostImage, FrameChanged);
@@ -236,6 +266,7 @@ namespace WinFormsApp1
             ImageAnimator.Animate(appleImage, FrameChanged);
             FormClosed += (s, e) =>
             {
+                SoundManager.StopAll();
                 gameLoop.Dispose();
                 ImageAnimator.StopAnimate(pacmanImage, FrameChanged);
                 ImageAnimator.StopAnimate(greenGhostImage, FrameChanged);
@@ -432,13 +463,23 @@ namespace WinFormsApp1
             {
                 MapBrowserForm.RecordBestScore(playerOneName, Text, bestScore);
             }
-            catch (SqlException exception)
+            catch (LiteException exception)
             {
-                MessageBox.Show(this, "Không lưu được điểm vào SQL Server: " + exception.Message,
+                MessageBox.Show(this, "Không lưu được điểm vào LiteDB: " + exception.Message,
                     "Lỗi database", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             MessageBox.Show(message, title);
             Close();
+        }
+
+        private void UpdateSoundLabel()
+        {
+            soundLabel.Text = SoundManager.IsMuted ? "SFX: OFF [M]" : "SFX: ON [M]";
+            soundLabel.ForeColor = SoundManager.IsMuted ? Color.Gray : Color.LimeGreen;
+            int hudBottomRowY = map.Rows * TileSize + (hasOpponent ? 68 : 40);
+            soundLabel.Location = new Point(
+                Math.Max(10, map.Columns * TileSize - soundLabel.PreferredWidth - 10),
+                hudBottomRowY);
         }
 
         private void DrawHearts(Graphics g)

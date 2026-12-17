@@ -151,6 +151,10 @@ namespace PacMan.Scenes
                 starts.Add((secondPlayer.Row, secondPlayer.Col));
             CollisionSystem newCollision = new CollisionSystem(map, players, ghosts, random, starts);
             collision = newCollision;
+            collision.CoinCollected += SoundManager.PlayCoin;
+            collision.PowerItemCollected += SoundManager.PlayPowerUp;
+            collision.GhostEaten += SoundManager.PlayEatGhost;
+            collision.PlayerDied += SoundManager.PlayDeath;
 
             if (bossGhost != null)
             {
@@ -169,6 +173,7 @@ namespace PacMan.Scenes
                 fog.Reset();
                 collision.LightMode = true;
                 collision.LightCollected += fog.CollectLight;
+                collision.LightCollected += SoundManager.PlayLightOrb;
             }
         }
 
@@ -209,6 +214,7 @@ namespace PacMan.Scenes
                 if (challengeElapsed >= challengeDuration)
                 {
                     timedOut = true;
+                    SoundManager.PlayGameOver();
                     Lost?.Invoke();
                     return;
                 }
@@ -263,8 +269,16 @@ namespace PacMan.Scenes
             }
 
             collision.Update(dt);
-            if (IsGameOver) Lost?.Invoke();
-            else if (IsLevelCleared) Won?.Invoke();
+            if (IsGameOver)
+            {
+                SoundManager.PlayGameOver();
+                Lost?.Invoke();
+            }
+            else if (IsLevelCleared)
+            {
+                SoundManager.PlayWin();
+                Won?.Invoke();
+            }
         }
 
         public void Render(Graphics g)

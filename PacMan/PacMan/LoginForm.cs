@@ -1,7 +1,8 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
-using Microsoft.Data.SqlClient;
+using LiteDB;
+using PacMan.Core;
 
 namespace WinFormsApp1
 {
@@ -52,10 +53,15 @@ namespace WinFormsApp1
             Controls.Add(messageLabel);
 
             var submitButton = MakeButton("ĐĂNG NHẬP", 54, 310, 156);
-            submitButton.Click += (sender, args) => Submit();
+            submitButton.Click += (sender, args) =>
+            {
+                SoundManager.PlayClick();
+                Submit();
+            };
             var modeButton = MakeButton("TẠO TÀI KHOẢN", 220, 310, 166);
             modeButton.Click += (sender, args) =>
             {
+                SoundManager.PlayClick();
                 creatingAccount = !creatingAccount;
                 submitButton.Text = creatingAccount ? "TẠO TÀI KHOẢN" : "ĐĂNG NHẬP";
                 modeButton.Text = creatingAccount ? "ĐĂNG NHẬP" : "TẠO TÀI KHOẢN";
@@ -108,6 +114,7 @@ namespace WinFormsApp1
                     return;
                 }
 
+                SoundManager.PlayConfirm();
                 using (var browser = new MapBrowserForm(username))
                 {
                     Hide();
@@ -117,9 +124,9 @@ namespace WinFormsApp1
                 passwordTextBox.Clear();
                 messageLabel.Text = string.Empty;
             }
-            catch (SqlException exception)
+            catch (LiteException exception)
             {
-                messageLabel.Text = "Không kết nối được SQL Server: " + exception.Message;
+                messageLabel.Text = "Lỗi cơ sở dữ liệu LiteDB: " + exception.Message;
             }
             catch (Exception exception) when (exception is ArgumentException || exception is IOException ||
                                              exception is UnauthorizedAccessException || exception is FormatException)
