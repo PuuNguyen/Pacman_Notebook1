@@ -25,7 +25,7 @@ namespace PacMan.Entities
         private readonly Color? outlineColor;
         private float _mouthAnimTime;
 
-        public Player(int tileSize, float speed = 150f, Image? sprite = null, Color? outlineColor = null) : base(tileSize, speed)
+        public Player(int tileSize, float speed = 90f, Image? sprite = null, Color? outlineColor = null) : base(tileSize, speed)
         {
             this.sprite = sprite;
             this.outlineColor = outlineColor;
