@@ -9,7 +9,15 @@ namespace WinFormsApp1
     {
         private const string DefaultConnectionString =
             "Server=localhost;Database=PacManDb;Integrated Security=True;TrustServerCertificate=True;Encrypt=False";
+        private static readonly string[] DefaultServers =
+        [
+            "localhost",
+            @".\SQLEXPRESS",
+            @"(localdb)\MSSQLLocalDB"
+        ];
         private static readonly object InitializationLock = new();
+        private static bool _hasExplicitConnectionString =
+            !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("PACMAN_SQL_CONNECTION_STRING"));
         private static string _connectionString =
             Environment.GetEnvironmentVariable("PACMAN_SQL_CONNECTION_STRING") ?? DefaultConnectionString;
         private static bool _initialized;
@@ -24,6 +32,7 @@ namespace WinFormsApp1
             lock (InitializationLock)
             {
                 _connectionString = connectionString;
+                _hasExplicitConnectionString = true;
                 _initialized = false;
             }
         }
@@ -186,71 +195,108 @@ namespace WinFormsApp1
                 if (_initialized)
                     return;
 
-                var targetBuilder = new SqlConnectionStringBuilder(_connectionString);
-                if (string.IsNullOrWhiteSpace(targetBuilder.InitialCatalog))
-                    throw new InvalidOperationException("Connection string cần chỉ định Database.");
-
-                string databaseName = targetBuilder.InitialCatalog;
-                var masterBuilder = new SqlConnectionStringBuilder(_connectionString)
+                if (_hasExplicitConnectionString)
                 {
-                    InitialCatalog = "master"
-                };
-
-                using (var masterConnection = new SqlConnection(masterBuilder.ConnectionString))
-                {
-                    masterConnection.Open();
-                    using var createDatabase = masterConnection.CreateCommand();
-                    createDatabase.CommandText = """
-                        IF DB_ID(@DatabaseName) IS NULL
-                        BEGIN
-                            DECLARE @CreateDatabaseSql nvarchar(max) =
-                                N'CREATE DATABASE ' + QUOTENAME(@DatabaseName);
-                            EXEC(@CreateDatabaseSql);
-                        END;
-                        """;
-                    createDatabase.Parameters.Add("@DatabaseName", SqlDbType.NVarChar, 128).Value = databaseName;
-                    createDatabase.ExecuteNonQuery();
+                    InitializeSchemaForConnection(_connectionString);
+                    _initialized = true;
+                    return;
                 }
 
-                using (var databaseConnection = new SqlConnection(_connectionString))
+                SqlException? lastException = null;
+                foreach (string server in DefaultServers)
                 {
-                    databaseConnection.Open();
-                    using var createTables = databaseConnection.CreateCommand();
-                    createTables.CommandText = """
-                        IF OBJECT_ID(N'dbo.Accounts', N'U') IS NULL
-                        BEGIN
-                            CREATE TABLE dbo.Accounts
-                            (
-                                AccountId int IDENTITY(1,1) NOT NULL
-                                    CONSTRAINT PK_Accounts PRIMARY KEY,
-                                Username nvarchar(24) NOT NULL
-                                    CONSTRAINT UQ_Accounts_Username UNIQUE,
-                                PasswordSalt varbinary(16) NOT NULL,
-                                PasswordHash varbinary(32) NOT NULL,
-                                CreatedAt datetime2 NOT NULL
-                                    CONSTRAINT DF_Accounts_CreatedAt DEFAULT SYSUTCDATETIME()
-                            );
-                        END;
+                    var probeBuilder = new SqlConnectionStringBuilder(_connectionString)
+                    {
+                        DataSource = server,
+                        ConnectTimeout = 3
+                    };
 
-                        IF OBJECT_ID(N'dbo.HighScores', N'U') IS NULL
-                        BEGIN
-                            CREATE TABLE dbo.HighScores
-                            (
-                                AccountId int NOT NULL
-                                    CONSTRAINT PK_HighScores PRIMARY KEY
-                                    CONSTRAINT FK_HighScores_Accounts
-                                        REFERENCES dbo.Accounts(AccountId),
-                                Round1 int NOT NULL CONSTRAINT DF_HighScores_Round1 DEFAULT 0,
-                                Round2 int NOT NULL CONSTRAINT DF_HighScores_Round2 DEFAULT 0,
-                                Round3 int NOT NULL CONSTRAINT DF_HighScores_Round3 DEFAULT 0,
-                                Round4 int NOT NULL CONSTRAINT DF_HighScores_Round4 DEFAULT 0
-                            );
-                        END;
-                        """;
-                    createTables.ExecuteNonQuery();
+                    try
+                    {
+                        InitializeSchemaForConnection(probeBuilder.ConnectionString);
+                        var resolvedBuilder = new SqlConnectionStringBuilder(_connectionString)
+                        {
+                            DataSource = server
+                        };
+                        _connectionString = resolvedBuilder.ConnectionString;
+                        _initialized = true;
+                        return;
+                    }
+                    catch (SqlException exception)
+                    {
+                        lastException = exception;
+                    }
                 }
 
-                _initialized = true;
+                if (lastException != null)
+                    throw lastException;
+            }
+        }
+
+        private static void InitializeSchemaForConnection(string connectionString)
+        {
+            var targetBuilder = new SqlConnectionStringBuilder(connectionString);
+            if (string.IsNullOrWhiteSpace(targetBuilder.InitialCatalog))
+                throw new InvalidOperationException("Connection string cần chỉ định Database.");
+
+            string databaseName = targetBuilder.InitialCatalog;
+            var masterBuilder = new SqlConnectionStringBuilder(connectionString)
+            {
+                InitialCatalog = "master"
+            };
+
+            using (var masterConnection = new SqlConnection(masterBuilder.ConnectionString))
+            {
+                masterConnection.Open();
+                using var createDatabase = masterConnection.CreateCommand();
+                createDatabase.CommandText = """
+                    IF DB_ID(@DatabaseName) IS NULL
+                    BEGIN
+                        DECLARE @CreateDatabaseSql nvarchar(max) =
+                            N'CREATE DATABASE ' + QUOTENAME(@DatabaseName);
+                        EXEC(@CreateDatabaseSql);
+                    END;
+                    """;
+                createDatabase.Parameters.Add("@DatabaseName", SqlDbType.NVarChar, 128).Value = databaseName;
+                createDatabase.ExecuteNonQuery();
+            }
+
+            using (var databaseConnection = new SqlConnection(connectionString))
+            {
+                databaseConnection.Open();
+                using var createTables = databaseConnection.CreateCommand();
+                createTables.CommandText = """
+                    IF OBJECT_ID(N'dbo.Accounts', N'U') IS NULL
+                    BEGIN
+                        CREATE TABLE dbo.Accounts
+                        (
+                            AccountId int IDENTITY(1,1) NOT NULL
+                                CONSTRAINT PK_Accounts PRIMARY KEY,
+                            Username nvarchar(24) NOT NULL
+                                CONSTRAINT UQ_Accounts_Username UNIQUE,
+                            PasswordSalt varbinary(16) NOT NULL,
+                            PasswordHash varbinary(32) NOT NULL,
+                            CreatedAt datetime2 NOT NULL
+                                CONSTRAINT DF_Accounts_CreatedAt DEFAULT SYSUTCDATETIME()
+                        );
+                    END;
+
+                    IF OBJECT_ID(N'dbo.HighScores', N'U') IS NULL
+                    BEGIN
+                        CREATE TABLE dbo.HighScores
+                        (
+                            AccountId int NOT NULL
+                                CONSTRAINT PK_HighScores PRIMARY KEY
+                                CONSTRAINT FK_HighScores_Accounts
+                                    REFERENCES dbo.Accounts(AccountId),
+                            Round1 int NOT NULL CONSTRAINT DF_HighScores_Round1 DEFAULT 0,
+                            Round2 int NOT NULL CONSTRAINT DF_HighScores_Round2 DEFAULT 0,
+                            Round3 int NOT NULL CONSTRAINT DF_HighScores_Round3 DEFAULT 0,
+                            Round4 int NOT NULL CONSTRAINT DF_HighScores_Round4 DEFAULT 0
+                        );
+                    END;
+                    """;
+                createTables.ExecuteNonQuery();
             }
         }
     }

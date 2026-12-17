@@ -34,7 +34,7 @@ namespace WinFormsApp1
         private readonly Font _buttonFont = new("Consolas", 26, FontStyle.Regular, GraphicsUnit.Pixel);
 
         private readonly List<Rectangle> _cardRects = new();
-        private Rectangle _previewRect, _backRect, _playRect, _editRect;
+        private Rectangle _previewRect, _backRect, _playRect;
         private int _selectedIndex;
         private int _hover = -1;
 
@@ -123,7 +123,6 @@ namespace WinFormsApp1
 
             int buttonY = ClientSize.Height - 72;
             _backRect = new Rectangle(margin, buttonY, 160, 52);
-            _editRect = new Rectangle(margin + 170, buttonY, 150, 52);
             _playRect = new Rectangle(ClientSize.Width - margin - 220, buttonY, 220, 52);
 
             int previewX = margin + listWidth + 16;
@@ -225,7 +224,6 @@ namespace WinFormsApp1
                 ImageAnimator.UpdateFrames(sprite);
             DrawPreview(g);
             DrawButton(g, _backRect, "Back", filled: false, hot: _hover == -2);
-            DrawButton(g, _editRect, "Edit", filled: false, hot: _hover == -4);
             DrawButton(g, _playRect, "Play map", filled: true, hot: _hover == -3);
         }
 
@@ -432,8 +430,6 @@ namespace WinFormsApp1
                 Close();
             else if (hit == -3)
                 Play();
-            else if (hit == -4)
-                EditSelectedMap();
         }
 
         private int HitTest(Point point)
@@ -443,7 +439,6 @@ namespace WinFormsApp1
                     return i;
             if (_backRect.Contains(point)) return -2;
             if (_playRect.Contains(point)) return -3;
-            if (_editRect.Contains(point)) return -4;
             return -1;
         }
 
@@ -496,21 +491,6 @@ namespace WinFormsApp1
                                        ex is UnauthorizedAccessException)
             {
                 MessageBox.Show(this, "Không thể mở màn chơi: " + ex.Message,
-                    "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private void EditSelectedMap()
-        {
-            if (_mapPaths.Count == 0)
-                return;
-            try
-            {
-                System.Diagnostics.Process.Start("notepad.exe", _mapPaths[_selectedIndex]);
-            }
-            catch (Exception ex) when (ex is IOException || ex is System.ComponentModel.Win32Exception)
-            {
-                MessageBox.Show(this, "Không thể mở Notepad: " + ex.Message,
                     "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
