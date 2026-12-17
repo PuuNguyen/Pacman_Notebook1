@@ -7,6 +7,7 @@ using PacMan.Entities;
 using PacMan.Scenes;
 using PacMan.Strategies;
 using PacMan.Maps;
+using Microsoft.Data.SqlClient;
 
 namespace WinFormsApp1
 {
@@ -427,7 +428,15 @@ namespace WinFormsApp1
         {
             gameLoop.Stop();
             int bestScore = Math.Max(playScene.Player.Score, playScene.SecondPlayer?.Score ?? 0);
-            MapBrowserForm.RecordBestScore(Text, bestScore);
+            try
+            {
+                MapBrowserForm.RecordBestScore(playerOneName, Text, bestScore);
+            }
+            catch (SqlException exception)
+            {
+                MessageBox.Show(this, "Không lưu được điểm vào SQL Server: " + exception.Message,
+                    "Lỗi database", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
             MessageBox.Show(message, title);
             Close();
         }
