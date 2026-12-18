@@ -387,7 +387,7 @@ namespace PacMan.Scenes
             bool blocks = other != null
                 && other.Lives > 0
                 && collision != null && !collision.IsPlayerDying(other)
-                && (other.Row != mover.Row || other.Col != mover.Col);   // đang trùng ô thì không chặn, tránh kẹt cứng
+                && (other.Row != mover.Row || other.Col != mover.Col);
 
             char saved = ' ';
             if (blocks)
