@@ -520,19 +520,22 @@ namespace WinFormsApp1
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
+            OpenMap(_mapPaths[_selectedIndex], (GameMode)_gameMode.SelectedIndex);
+        }
 
+        private void OpenMap(string path, GameMode mode)
+        {
             try
             {
-                Map map = Map.FromFile(_mapPaths[_selectedIndex]);
-                var mode = (GameMode)_gameMode.SelectedIndex;
-                var mapView = new MapViewForm(map, _mapPaths[_selectedIndex], mode, _accountName);
+                Map map = Map.FromFile(path);
+                var mapView = new MapViewForm(map, path, mode, _accountName);
                 mapView.FormClosed += (s, e) =>
                 {
-                    if (!IsDisposed)
-                    {
-                        _bestScores = Provider.GetBestScores(_accountName);
-                        Invalidate();
-                    }
+                    if (IsDisposed) return;
+                    _bestScores = Provider.GetBestScores(_accountName);
+                    Invalidate();
+                    if (mapView.ReplayRequested)
+                        OpenMap(path, mode);     // chơi lại đúng map và chế độ vừa chơi
                 };
                 mapView.Show(this);
             }

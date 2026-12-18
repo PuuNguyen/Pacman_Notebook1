@@ -52,6 +52,14 @@ namespace WinFormsApp1
         private readonly string playerOneName;
         private string opponentName => computerOpponent ? "MÁY" : "PLAYER 2";
 
+        private Panel resultPanel = null!;
+        private Label resultTitleLabel = null!;
+        private Label resultDetailLabel = null!;
+        private Button replayButton = null!;
+        private Button exitButton = null!;
+        private bool gameEnded;
+        public bool ReplayRequested { get; private set; }
+
         public MapViewForm(Map map, string title, GameMode gameMode = GameMode.OnePlayer, string playerOneName = "PLAYER 1")
         {
             this.map = map;
@@ -221,10 +229,12 @@ namespace WinFormsApp1
             };
             UpdateSoundLabel();
 
-            playScene.Won += () => BeginInvoke(() => EndGame(BuildResultMessage("Đã thu thập hết điểm!"), "Kết quả"));
-            playScene.Lost += () => BeginInvoke(() => EndGame(
-                BuildResultMessage(playScene.HasTimedOut ? "Hết thời gian!" : "Game Over! Ma đã bắt hết người chơi."),
-                "Kết quả"));
+            BuildResultPanel();
+
+            playScene.Won += () => BeginInvoke(() =>
+                EndGame(true, BuildResultMessage("Đã thu thập hết điểm!")));
+            playScene.Lost += () => BeginInvoke(() =>
+                EndGame(false, BuildResultMessage(playScene.HasTimedOut ? "Hết thời gian!" : "Game Over! Ma đã bắt hết người chơi.")));
 
             Text = title;
             BackColor = Color.Black;
@@ -455,10 +465,78 @@ namespace WinFormsApp1
             return $"{summary}\n{playerOneName}: {playScene.Player.Score} điểm\n{opponentName}: {playerTwoScore} điểm\n{result}";
         }
 
-        private void EndGame(string message, string title)
+        private void BuildResultPanel()
         {
+            resultPanel = new Panel
+            {
+                Size = new Size(450, 270),
+                BackColor = Color.FromArgb(20, 20, 40),
+                BorderStyle = BorderStyle.FixedSingle,
+                Visible = false
+            };
+            var bigFont = new Font(GameFonts.Hud.FontFamily, 34f, FontStyle.Regular, GraphicsUnit.Pixel);
+            resultTitleLabel = new Label
+            {
+                Bounds = new Rectangle(0, 15, 400, 50),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = bigFont,
+                UseCompatibleTextRendering = true
+            };
+            resultDetailLabel = new Label
+            {
+                Bounds = new Rectangle(10, 70, 380, 120),
+                TextAlign = ContentAlignment.MiddleCenter,
+                ForeColor = Color.White,
+                Font = GameFonts.Hud,
+                UseCompatibleTextRendering = true
+            };
+            replayButton = MakeResultButton("PLAY AGAIN", new Point(55, 205));
+            exitButton = MakeResultButton("EXIT", new Point(205, 205));
+            replayButton.Click += (s, e) => Replay();
+            exitButton.Click += (s, e) => Close();
+
+            resultPanel.Controls.AddRange(new Control[] { resultTitleLabel, resultDetailLabel, replayButton, exitButton });
+            Controls.Add(resultPanel);
+        }
+
+        private static Button MakeResultButton(string text, Point location) => new Button
+        {
+            Text = text,
+            Bounds = new Rectangle(location, new Size(140, 42)),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.FromArgb(40, 40, 90),
+            ForeColor = Color.White,
+            Font = GameFonts.Hud,
+            UseCompatibleTextRendering = true
+        };
+
+        private void Replay()
+        {
+            ReplayRequested = true;
+            Close();
+        }
+
+        private int GetSavedBestScore()
+        {
+            try
+            {
+                int round = Provider.GetRoundNumber(Text);
+                return Provider.GetBestScores(playerOneName).TryGetValue(round, out int best) ? best : 0;
+            }
+            catch (Exception ex) when (ex is ArgumentException || ex is LiteException)
+            {
+                return 0;
+            }
+        }
+
+        private void EndGame(bool isWin, string message)
+        {
+            if (gameEnded) return;
+            gameEnded = true;
             gameLoop.Stop();
+
             int bestScore = Math.Max(playScene.Player.Score, playScene.SecondPlayer?.Score ?? 0);
+            int previousBest = GetSavedBestScore(); 
             try
             {
                 MapBrowserForm.RecordBestScore(playerOneName, Text, bestScore);
@@ -468,8 +546,18 @@ namespace WinFormsApp1
                 MessageBox.Show(this, "Không lưu được điểm vào LiteDB: " + exception.Message,
                     "Lỗi database", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-            MessageBox.Show(message, title);
-            Close();
+            int highScore = Math.Max(bestScore, previousBest);
+
+            resultTitleLabel.Text = isWin ? "YOU WIN!" : "GAME OVER";
+            resultTitleLabel.ForeColor = isWin ? Color.Gold : Color.OrangeRed;
+            resultDetailLabel.Text = $"{message}\nKỷ lục: {highScore:N0}";
+
+            resultPanel.Location = new Point(
+                (ClientSize.Width - resultPanel.Width) / 2,
+                (map.Rows * TileSize - resultPanel.Height) / 2);
+            resultPanel.Visible = true;
+            resultPanel.BringToFront();
+            replayButton.Focus();
         }
 
         private void UpdateSoundLabel()
@@ -488,8 +576,8 @@ namespace WinFormsApp1
             int x = livesLabel.Right + 10;
             int y = livesLabel.Top + (livesLabel.Height - size) / 2;
 
-            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor; // giữ pixel sắc nét
-            g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;                // tránh lệch viền
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
+            g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;               
 
             for (int i = 0; i < playScene.Player.Lives; i++)
                 g.DrawImage(heartImage, x + i * (size + gap), y, size, size);
