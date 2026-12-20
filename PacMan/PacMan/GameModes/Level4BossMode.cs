@@ -20,12 +20,14 @@ namespace PacMan.GameModes
         private readonly Func<char, IGhostMovementStrategy> strategyFactory;
         private readonly Random random;
         private readonly Ghost boss;
+        private readonly (int row, int col) bossStartPosition;
+        private readonly List<(int row, int col)> initialMinionStarts = new();
         private float spawnElapsed;
         private float rageItemRespawnElapsed;
         private bool minionsSpawned;
         private bool rageItemSpawned;
         private bool rageModeWasActive;
-        private readonly Action<Ghost>? registerGhostStart;
+        private readonly Action<Ghost, int, int>? registerGhostStart;
 
         public Level4BossMode(
             Map map,
@@ -34,7 +36,7 @@ namespace PacMan.GameModes
             IReadOnlyDictionary<char, Image> ghostSprites,
             Func<char, IGhostMovementStrategy> strategyFactory,
             Random random,
-            Action<Ghost>? registerGhostStart = null)
+            Action<Ghost, int, int>? registerGhostStart = null)
         {
             this.map = map ?? throw new ArgumentNullException(nameof(map));
             this.players = players ?? throw new ArgumentNullException(nameof(players));
@@ -48,6 +50,7 @@ namespace PacMan.GameModes
 
             boss = FindBoss(ghosts) ?? throw new ArgumentException(
                 "Level4BossMode cần một Boss trong danh sách Ghost.", nameof(ghosts));
+            bossStartPosition = (boss.Row, boss.Col);
 
             rageItemSpawned = TrySpawnRageItem();
         }
@@ -85,9 +88,25 @@ namespace PacMan.GameModes
             if (spawnPositions.Count != count)
                 return false;
 
+            if (minionsSpawned)
+            {
+                int removed = 0;
+                for (int i = ghosts.Count - 1; i >= 0 && removed < count; i--)
+                {
+                    if (ghosts[i].IsBossMinion && ghosts[i].IsReadyForRespawn)
+                    {
+                        ghosts.RemoveAt(i);
+                        removed++;
+                    }
+                }
+            }
+
             for (int minionIndex = 0; minionIndex < spawnPositions.Count; minionIndex++)
             {
                 (int row, int column) position = spawnPositions[minionIndex];
+                if (!minionsSpawned)
+                    initialMinionStarts.Add(position);
+
                 var minion = new Ghost(
                     players[0].TileSize,
                     sprite,
@@ -95,7 +114,10 @@ namespace PacMan.GameModes
                     random,
                     isBossMinion: true);
                 minion.SpawnAt(position.row, position.column);
-                registerGhostStart?.Invoke(minion);
+                var startPos = minionIndex < initialMinionStarts.Count
+                    ? initialMinionStarts[minionIndex]
+                    : bossStartPosition;
+                registerGhostStart?.Invoke(minion, startPos.row, startPos.col);
                 minion.SetPlayerTarget(players[0]);
                 ghosts.Add(minion);
             }
