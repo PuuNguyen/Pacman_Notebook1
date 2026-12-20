@@ -53,6 +53,7 @@ namespace WinFormsApp1
         private readonly Font buttonFont = new("Consolas", 9.5f, FontStyle.Bold);
         private readonly Font messageFont = new("Consolas", 8.5f, FontStyle.Bold);
         private readonly Font linkFont = new("Consolas", 9.5f, FontStyle.Underline);
+        private readonly Font legendFont = new("Consolas", 8f, FontStyle.Bold);
 
         private readonly RoundedInputBox usernameBox;
         private readonly RoundedInputBox passwordBox;
@@ -305,17 +306,109 @@ namespace WinFormsApp1
                 g.DrawPath(borderPen, cardPath);
             }
 
-            var mazeArea = Rectangle.Inflate(LeftCardRect, -14, -14);
-            using (GraphicsPath mazePath = CreateRoundedRect(mazeArea, 10))
+            int innerX = LeftCardRect.X + 14;
+            int innerWidth = LeftCardRect.Width - 28;
+
+            // 1. Top chase parade box using real game sprites
+            var paradeRect = new Rectangle(innerX, LeftCardRect.Y + 14, innerWidth, 68);
+            DrawInnerCard(g, paradeRect);
+            DrawSpriteParade(g, paradeRect);
+
+            // 2. Middle tightly-fitted real map preview box
+            var mazeArea = new Rectangle(innerX, LeftCardRect.Y + 94, innerWidth, 160);
+            DrawInnerCard(g, mazeArea);
+            if (previewMap != null)
+                DrawMiniMap(g, previewMap, Rectangle.Inflate(mazeArea, -7, -7));
+
+            // 3. Bottom item legend & controls box
+            var legendRect = new Rectangle(innerX, LeftCardRect.Y + 266, innerWidth, 92);
+            DrawInnerCard(g, legendRect);
+            DrawLegendBox(g, legendRect);
+        }
+
+        private static void DrawInnerCard(Graphics g, Rectangle rect)
+        {
+            using GraphicsPath path = CreateRoundedRect(rect, 10);
+            using var bg = new SolidBrush(BgDark);
+            g.FillPath(bg, path);
+            using var border = new Pen(CardBorder, 1.5f);
+            g.DrawPath(border, path);
+        }
+
+        private void DrawSpriteParade(Graphics g, Rectangle rect)
+        {
+            GraphicsState state = g.Save();
+            g.SmoothingMode = SmoothingMode.None;
+            g.InterpolationMode = InterpolationMode.NearestNeighbor;
+            g.PixelOffsetMode = PixelOffsetMode.Half;
+
+            const int size = 26;
+            const int gap = 6;
+            int startX = rect.X + (rect.Width - (5 * size + 24 + 4 * gap)) / 2;
+            int y = rect.Y + (rect.Height - size) / 2;
+
+            if (previewSprites.TryGetValue('P', out Image? pac))
+                g.DrawImage(pac, startX, y, size, size);
+
+            using (var dotBrush = new SolidBrush(Color.FromArgb(245, 200, 120)))
             {
-                using var mazeBg = new SolidBrush(BgDark);
-                g.FillPath(mazeBg, mazePath);
-                using var mazeBorder = new Pen(CardBorder, 1.5f);
-                g.DrawPath(mazeBorder, mazePath);
+                int dotsX = startX + size + 5;
+                int dotY = y + size / 2 - 2;
+                for (int i = 0; i < 3; i++)
+                    g.FillRectangle(dotBrush, dotsX + i * 7, dotY, 4, 4);
             }
 
-            if (previewMap != null)
-                DrawMiniMap(g, previewMap, Rectangle.Inflate(mazeArea, -8, -8));
+            char[] ghostOrder = { 'R', 'O', 'Y', 'G' };
+            int gx = startX + size + 24 + gap;
+            for (int i = 0; i < ghostOrder.Length; i++)
+            {
+                if (previewSprites.TryGetValue(ghostOrder[i], out Image? ghost))
+                    g.DrawImage(ghost, gx + i * (size + gap), y, size, size);
+            }
+
+            g.Restore(state);
+        }
+
+        private void DrawLegendBox(Graphics g, Rectangle rect)
+        {
+            GraphicsState state = g.Save();
+            g.InterpolationMode = InterpolationMode.NearestNeighbor;
+            g.PixelOffsetMode = PixelOffsetMode.Half;
+
+            int leftX = rect.X + 14;
+            int rightX = rect.X + rect.Width / 2 + 8;
+            int row1Y = rect.Y + 12;
+            int row2Y = rect.Y + 38;
+
+            if (previewSprites.TryGetValue('.', out Image? coin))
+                g.DrawImage(coin, leftX, row1Y, 14, 14);
+            TextRenderer.DrawText(g, "COIN +10", legendFont, new Point(leftX + 20, row1Y + 1), TextLight);
+
+            if (previewSprites.TryGetValue('A', out Image? apple))
+                g.DrawImage(apple, rightX, row1Y, 14, 14);
+            TextRenderer.DrawText(g, "RAGE", legendFont, new Point(rightX + 20, row1Y + 1), PacYellow);
+
+            using (var orbBrush = new SolidBrush(Color.FromArgb(140, 235, 255)))
+                g.FillEllipse(orbBrush, leftX + 1, row2Y + 1, 12, 12);
+            TextRenderer.DrawText(g, "LIGHT", legendFont, new Point(leftX + 20, row2Y + 1), Color.FromArgb(147, 197, 253));
+
+            if (previewSprites.TryGetValue('B', out Image? boss))
+                g.DrawImage(boss, rightX, row2Y, 14, 14);
+            TextRenderer.DrawText(g, "BOSS", legendFont, new Point(rightX + 20, row2Y + 1), Color.OrangeRed);
+
+            g.Restore(state);
+
+            int dividerY = rect.Y + 62;
+            using (var dividerPen = new Pen(CardBorder, 1f))
+                g.DrawLine(dividerPen, rect.X + 12, dividerY, rect.Right - 12, dividerY);
+
+            TextRenderer.DrawText(
+                g,
+                "WASD / ARROWS  •  [M] SFX",
+                legendFont,
+                new Rectangle(rect.X, dividerY + 4, rect.Width, rect.Bottom - dividerY - 6),
+                MutedText,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
         }
 
         private void DrawMiniMap(Graphics g, Map map, Rectangle bounds)
@@ -508,6 +601,7 @@ namespace WinFormsApp1
                 buttonFont.Dispose();
                 messageFont.Dispose();
                 linkFont.Dispose();
+                legendFont.Dispose();
             }
             base.Dispose(disposing);
         }
