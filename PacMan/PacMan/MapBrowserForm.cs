@@ -65,15 +65,44 @@ namespace WinFormsApp1
         {
             _gameMode.DropDownStyle = ComboBoxStyle.DropDownList;
             _gameMode.FlatStyle = FlatStyle.Flat;
+            _gameMode.DrawMode = DrawMode.OwnerDrawFixed;
+            _gameMode.ItemHeight = 24;
             _gameMode.BackColor = PanelBg;
             _gameMode.ForeColor = Txt;
             _gameMode.Font = new Font("Consolas", 10, FontStyle.Bold);
             _gameMode.Items.AddRange(new object[] { "1 NGƯỜI", "2 NGƯỜI", "NGƯỜI VS MÁY" });
             _gameMode.SelectedIndex = 0;
-            _gameMode.SelectedIndexChanged += (s, e) => SoundManager.PlaySelect();
+            _gameMode.DrawItem += DrawGameModeItem;
+            _gameMode.SelectedIndexChanged += (s, e) =>
+            {
+                SoundManager.PlaySelect();
+                if (!_gameMode.DroppedDown)
+                    ActiveControl = null;
+            };
+            _gameMode.DropDownClosed += (s, e) => ActiveControl = null;
             _gameMode.Location = new Point(ClientSize.Width - 184, 46);
             _gameMode.Size = new Size(160, 30);
             Controls.Add(_gameMode);
+        }
+
+        private void DrawGameModeItem(object? sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0)
+                return;
+
+            bool isEditBox = (e.State & DrawItemState.ComboBoxEdit) != 0;
+            bool isSelected = !isEditBox && (e.State & DrawItemState.Selected) != 0;
+            using var backBrush = new SolidBrush(isSelected ? WallFill : PanelBg);
+            e.Graphics.FillRectangle(backBrush, e.Bounds);
+
+            string text = _gameMode.Items[e.Index]?.ToString() ?? string.Empty;
+            TextRenderer.DrawText(
+                e.Graphics,
+                text,
+                _gameMode.Font,
+                e.Bounds,
+                isSelected ? Pac : Txt,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         }
 
         private void LoadSprites()
