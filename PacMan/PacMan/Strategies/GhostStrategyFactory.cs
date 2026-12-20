@@ -89,18 +89,5 @@ namespace PacMan.Strategies
         {
             return _ => new RandomGhostMovementStrategy();
         }
-
-        private static IGhostMovementStrategy CreateChaseOrFallback(
-            ref int chaseCount,
-            bool useHybrid)
-        {
-            if (chaseCount >= MaxChaseBots)
-                return new RandomGhostMovementStrategy();
-
-            int slot = chaseCount++;
-            return useHybrid
-                ? new HybridChaseGhostMovementStrategy()
-                : new ChaseDFSGhostMovementStrategy(slot);
-        }
     }
 }
