@@ -7,9 +7,10 @@ namespace PacMan.Strategies
     public sealed class ChaseDFSGhostMovementStrategy : IGhostMovementStrategy
     {
         private const int OffsetDistance = 3;
-        private const int MaxDfsDepth = 30;
+        private const int RecentHistorySize = 6;
 
         private readonly int _slot;
+        private readonly Queue<(int row, int col)> _recentTiles = new();
 
         public ChaseDFSGhostMovementStrategy(int slot = 0)
         {
@@ -22,25 +23,67 @@ namespace PacMan.Strategies
             char[,] grid,
             Random random)
         {
+            RecordTile(ghost.Row, ghost.Col);
+
             var validDirections = GhostMovementHelper.GetValidDirections(ghost, grid);
             if (validDirections.Count == 0)
                 return (0, 0);
 
             var (targetRow, targetCol) = ResolveTarget(player, grid);
+            if (ghost.Row == targetRow && ghost.Col == targetCol)
+            {
+                targetRow = player.Row;
+                targetCol = player.Col;
+            }
 
-            var dfsDirection = FindNextDirectionUsingDfs(
+            var bfsDirection = GhostMovementHelper.FindNextDirectionUsingBfs(
                 ghost.Row,
                 ghost.Col,
                 targetRow,
                 targetCol,
                 grid,
-                validDirections,
-                MaxDfsDepth);
+                validDirections);
 
-            if (dfsDirection.HasValue)
-                return dfsDirection.Value;
+            if (bfsDirection.HasValue)
+                return bfsDirection.Value;
 
-            return validDirections[random.Next(validDirections.Count)];
+            if (targetRow != player.Row || targetCol != player.Col)
+            {
+                var directDirection = GhostMovementHelper.FindNextDirectionUsingBfs(
+                    ghost.Row,
+                    ghost.Col,
+                    player.Row,
+                    player.Col,
+                    grid,
+                    validDirections);
+
+                if (directDirection.HasValue)
+                    return directDirection.Value;
+            }
+
+            var freshDirections = FilterOutRecentDirections(ghost, validDirections);
+            var pool = freshDirections.Count > 0 ? freshDirections : validDirections;
+            return pool[random.Next(pool.Count)];
+        }
+
+        private void RecordTile(int row, int col)
+        {
+            _recentTiles.Enqueue((row, col));
+            while (_recentTiles.Count > RecentHistorySize)
+                _recentTiles.Dequeue();
+        }
+
+        private List<(int dx, int dy)> FilterOutRecentDirections(
+            Ghost ghost,
+            List<(int dx, int dy)> validDirections)
+        {
+            var fresh = new List<(int dx, int dy)>();
+            foreach (var dir in validDirections)
+            {
+                if (!_recentTiles.Contains((ghost.Row + dir.dy, ghost.Col + dir.dx)))
+                    fresh.Add(dir);
+            }
+            return fresh;
         }
 
         private (int targetRow, int targetCol) ResolveTarget(Player player, char[,] grid)
@@ -80,106 +123,6 @@ namespace PacMan.Strategies
             }
 
             return (clampedPlayerRow, clampedPlayerCol);
-        }
-
-        private static (int dx, int dy)? FindNextDirectionUsingDfs(
-            int startRow,
-            int startCol,
-            int targetRow,
-            int targetCol,
-            char[,] grid,
-            List<(int dx, int dy)> allowedFirstDirections,
-            int maxDepth)
-        {
-            if (startRow == targetRow && startCol == targetCol)
-                return null;
-
-            int rows = grid.GetLength(0);
-            int cols = grid.GetLength(1);
-            if (rows == 0 || cols == 0)
-                return null;
-
-            if (startRow < 0 || startRow >= rows || startCol < 0 || startCol >= cols)
-                return null;
-
-            var visited = new bool[rows, cols];
-            visited[startRow, startCol] = true;
-
-            foreach (var firstDir in allowedFirstDirections)
-            {
-                int nextRow = startRow + firstDir.dy;
-                int nextCol = startCol + firstDir.dx;
-
-                if (!GhostMovementHelper.CanMoveTo(nextRow, nextCol, grid) || visited[nextRow, nextCol])
-                    continue;
-
-                visited[nextRow, nextCol] = true;
-
-                if (nextRow == targetRow && nextCol == targetCol)
-                    return firstDir;
-
-                if (DfsSearch(
-                    nextRow,
-                    nextCol,
-                    targetRow,
-                    targetCol,
-                    grid,
-                    visited,
-                    depth: 1,
-                    maxDepth: maxDepth))
-                {
-                    return firstDir;
-                }
-
-                visited[nextRow, nextCol] = false;
-            }
-
-            return null;
-        }
-
-        private static bool DfsSearch(
-            int currRow,
-            int currCol,
-            int targetRow,
-            int targetCol,
-            char[,] grid,
-            bool[,] visited,
-            int depth,
-            int maxDepth)
-        {
-            if (currRow == targetRow && currCol == targetCol)
-                return true;
-
-            if (depth >= maxDepth)
-                return false;
-
-            foreach (var dir in GhostMovementHelper.Directions)
-            {
-                int nextRow = currRow + dir.dy;
-                int nextCol = currCol + dir.dx;
-
-                if (!GhostMovementHelper.CanMoveTo(nextRow, nextCol, grid) || visited[nextRow, nextCol])
-                    continue;
-
-                visited[nextRow, nextCol] = true;
-
-                if (DfsSearch(
-                    nextRow,
-                    nextCol,
-                    targetRow,
-                    targetCol,
-                    grid,
-                    visited,
-                    depth + 1,
-                    maxDepth))
-                {
-                    return true;
-                }
-
-                visited[nextRow, nextCol] = false;
-            }
-
-            return false;
         }
     }
 }
