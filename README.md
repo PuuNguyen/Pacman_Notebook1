@@ -18,17 +18,14 @@
 
 ---
 
-## Giới thiệu nhóm
+## Giới thiệu nhóm (Nhóm 12)
 
-| STT | Tên hiển thị (Git) | Họ và tên | MSSV | Vai trò |
-|-----|--------------------|-----------|------|---------|
-| 1 | `Nguyễn Văn Việt Thắng` | *(Điền họ tên)* | *(Điền MSSV)* | UI, Sound, LiteDB, Map/FogOfWar & Balance |
-| 2 | `PuuNguyen` | *(Điền họ tên)* | *(Điền MSSV)* | *(Điền vai trò)* |
-| 3 | `ducthinh1247` | *(Điền họ tên)* | *(Điền MSSV)* | *(Điền vai trò)* |
-| 4 | `Ancomvoisuachua` / `ăn cơm với sữa chua` | *(Điền họ tên)* | *(Điền MSSV)* | *(Điền vai trò)* |
-| 5 | `homoNDT` | *(Điền họ tên)* | *(Điền MSSV)* | *(Điền vai trò)* |
-
-*(Bạn có thể cập nhật lại cột Họ tên, MSSV và gộp/chỉnh lại danh sách thành viên trước khi nộp báo cáo.)*
+| STT | MSSV | Họ và tên | GitHub | Vai trò |
+|-----|------|-----------|--------|---------|
+| 1 | `25521771` | Nguyễn Đức Thịnh | `homoNDT` | Hệ thống va chạm (`CollisionSystem`), chế độ Fog of War & viên sáng `S` (Map 3), hiệu ứng chết, HUD điểm/mạng, font pixel & bảng kết thúc thắng/thua (`Play Again`) |
+| 2 | `25521680` | Nguyễn Văn Việt Thắng | `VIETTHANG1307` | Thiết kế UI (`LoginForm`, `MapBrowserForm`, `MapViewForm`), hệ thống âm thanh 8-bit (`SoundManager`), chuyển đổi database sang LiteDB, thiết kế & cân bằng map/tốc độ, tối ưu Fog of War & sửa lỗi gameplay |
+| 3 | `25521660` | Châu Ngọc Thái | `Ancomvoisuachua` | Di chuyển `Player`/`Ghost` & xoay hướng sprite, AI di chuyển ma (`GhostStrategyFactory`, BFS/DFS/Hybrid, Ambush/Dijkstra), chế độ Boss & Rage Mode (Map 4), asset nhân vật |
+| 4 | `25521431` | Nguyễn Trần Bảo Phúc | `PuuNguyen` | Quản lý repo & tích hợp nhánh, màn chọn map (`MapBrowserForm`), tích hợp 3 chế độ chơi (`1 Người`, `2 Người`, `Người vs Máy`), nền tảng `Provider` & hệ thống tài khoản/điểm cao |
 
 ---
 
