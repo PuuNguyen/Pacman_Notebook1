@@ -47,6 +47,7 @@ namespace WinFormsApp1
         private readonly bool hasOpponent;
         private readonly bool computerOpponent;
         private readonly string playerOneName;
+        private readonly string mapName;
         private string opponentName => computerOpponent ? "MÁY" : "PLAYER 2";
 
         private Panel resultPanel = null!;
@@ -64,6 +65,7 @@ namespace WinFormsApp1
             hasOpponent = gameMode != GameMode.OnePlayer;
             computerOpponent = gameMode == GameMode.PlayerVersusComputer;
             this.playerOneName = playerOneName;
+            this.mapName = title;
             input = new InputManager();
             fogMode = string.Equals(
                 Path.GetFileNameWithoutExtension(title), "Map3", StringComparison.OrdinalIgnoreCase);
@@ -193,7 +195,7 @@ namespace WinFormsApp1
             playScene.Lost += () => BeginInvoke(() =>
                 EndGame(false, BuildResultMessage(playScene.HasTimedOut ? "Hết thời gian!" : "Game Over! Ma đã bắt hết người chơi.")));
 
-            Text = title;
+            Text = "Pac-Man Arcade";
             BackColor = Color.Black;
             DoubleBuffered = true;
             FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -518,7 +520,7 @@ namespace WinFormsApp1
         {
             try
             {
-                int round = Provider.GetRoundNumber(Text);
+                int round = Provider.GetRoundNumber(mapName);
                 return Provider.GetBestScores(playerOneName).TryGetValue(round, out int best) ? best : 0;
             }
             catch (Exception ex) when (ex is ArgumentException || ex is LiteException)
@@ -538,7 +540,7 @@ namespace WinFormsApp1
             int previousBest = GetSavedBestScore(); 
             try
             {
-                MapBrowserForm.RecordBestScore(playerOneName, Text, bestScore);
+                MapBrowserForm.RecordBestScore(playerOneName, mapName, bestScore);
             }
             catch (LiteException exception)
             {

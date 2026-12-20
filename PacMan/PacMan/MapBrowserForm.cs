@@ -42,7 +42,7 @@ namespace WinFormsApp1
         public MapBrowserForm(string accountName)
         {
             _accountName = accountName;
-            Text = "Map browser";
+            Text = "Pac-Man Arcade";
             ClientSize = new Size(900, 640);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
