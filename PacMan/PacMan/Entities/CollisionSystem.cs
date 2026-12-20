@@ -226,7 +226,6 @@ namespace PacMan.Entities
                     continue;
 
                 ghost.SpawnAt(start.row, start.col);
-                ghost.ClearStun();
             }
         }
 

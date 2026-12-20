@@ -57,11 +57,6 @@ namespace PacMan.Entities
             stunnedTimer = Math.Max(stunnedTimer, seconds);
         }
 
-        public void ClearStun()
-        {
-            stunnedTimer = 0f;
-        }
-
         public void Defeat()
         {
             if (IsDefeated)
