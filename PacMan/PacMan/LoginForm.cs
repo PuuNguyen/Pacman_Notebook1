@@ -388,8 +388,7 @@ namespace WinFormsApp1
                 g.DrawImage(apple, rightX, row1Y, 14, 14);
             TextRenderer.DrawText(g, "RAGE", legendFont, new Point(rightX + 20, row1Y + 1), PacYellow);
 
-            using (var orbBrush = new SolidBrush(Color.FromArgb(140, 235, 255)))
-                g.FillEllipse(orbBrush, leftX + 1, row2Y + 1, 12, 12);
+            DrawLightOrb(g, new Rectangle(leftX, row2Y, 14, 14));
             TextRenderer.DrawText(g, "LIGHT", legendFont, new Point(leftX + 20, row2Y + 1), Color.FromArgb(147, 197, 253));
 
             if (previewSprites.TryGetValue('B', out Image? boss))
@@ -404,11 +403,26 @@ namespace WinFormsApp1
 
             TextRenderer.DrawText(
                 g,
-                "WASD / ↑↓←→  •  [M] SFX",
+                "WASD / ↑ ↓ ← → • [M] SFX",
                 legendFont,
                 new Rectangle(rect.X, dividerY + 4, rect.Width, rect.Bottom - dividerY - 6),
                 MutedText,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+        }
+
+        private static void DrawLightOrb(Graphics g, Rectangle rect)
+        {
+            GraphicsState state = g.Save();
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using var halo = new SolidBrush(Color.FromArgb(90, 120, 220, 255));
+            using var core = new SolidBrush(Color.FromArgb(255, 235, 255, 255));
+            g.FillEllipse(halo, rect);
+
+            int coreSize = Math.Max(2, rect.Width / 2);
+            int coreOffsetX = rect.X + (rect.Width - coreSize) / 2;
+            int coreOffsetY = rect.Y + (rect.Height - coreSize) / 2;
+            g.FillEllipse(core, coreOffsetX, coreOffsetY, coreSize, coreSize);
+            g.Restore(state);
         }
 
         private void DrawMiniMap(Graphics g, Map map, Rectangle bounds)
@@ -427,7 +441,6 @@ namespace WinFormsApp1
             using var wallFill = new SolidBrush(WallFill);
             using var wallPen = new Pen(WallOutline, 1f);
             using var coinBrush = new SolidBrush(Color.FromArgb(245, 200, 120));
-            using var orbBrush = new SolidBrush(Color.FromArgb(140, 235, 255));
 
             for (int r = 0; r < map.Rows; r++)
             {
@@ -451,7 +464,7 @@ namespace WinFormsApp1
                     else if (ch == 'S')
                     {
                         int orb = Math.Max(4, tile - 2);
-                        g.FillEllipse(orbBrush, x + (tile - orb) / 2, y + (tile - orb) / 2, orb, orb);
+                        DrawLightOrb(g, new Rectangle(x + (tile - orb) / 2, y + (tile - orb) / 2, orb, orb));
                     }
                     else if (previewSprites.TryGetValue(ch, out Image? sprite))
                     {
