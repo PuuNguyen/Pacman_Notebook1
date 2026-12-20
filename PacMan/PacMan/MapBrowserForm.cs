@@ -268,7 +268,7 @@ namespace WinFormsApp1
 
         private void DrawHeader(Graphics g)
         {
-            DrawText(g, "Map browser", _titleFont, Pac, new Point(24, 20));
+            DrawText(g, "Select map", _titleFont, Pac, new Point(24, 20));
 
             string accountText = _accountName.ToUpperInvariant();
             SizeF accountSize = g.MeasureString(accountText, _bodyFont);
