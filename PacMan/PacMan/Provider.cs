@@ -78,6 +78,24 @@ namespace WinFormsApp1
             }
         }
 
+        public static bool UpdateAccountPassword(string username, byte[] salt, byte[] passwordHash)
+        {
+            string normalized = NormalizeUsername(username);
+            lock (DatabaseLock)
+            {
+                using LiteDatabase db = OpenDatabase();
+                ILiteCollection<AccountRecord> accounts = db.GetCollection<AccountRecord>(AccountsCollection);
+                AccountRecord? account = accounts.FindOne(item => item.Username == normalized);
+                if (account == null)
+                    return false;
+
+                account.PasswordSalt = salt;
+                account.PasswordHash = passwordHash;
+                accounts.Update(account);
+                return true;
+            }
+        }
+
         public static Dictionary<int, int> GetBestScores(string username)
         {
             var scores = new Dictionary<int, int> { [1] = 0, [2] = 0, [3] = 0, [4] = 0 };

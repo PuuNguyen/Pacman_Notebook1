@@ -474,24 +474,23 @@ namespace WinFormsApp1
                 BorderStyle = BorderStyle.FixedSingle,
                 Visible = false
             };
-            var bigFont = new Font(GameFonts.Hud.FontFamily, 34f, FontStyle.Regular, GraphicsUnit.Pixel);
             resultTitleLabel = new Label
             {
-                Bounds = new Rectangle(0, 15, 400, 50),
+                Bounds = new Rectangle(15, 16, 420, 52),
                 TextAlign = ContentAlignment.MiddleCenter,
-                Font = bigFont,
+                Font = GameFonts.ResultTitle,
                 UseCompatibleTextRendering = true
             };
             resultDetailLabel = new Label
             {
-                Bounds = new Rectangle(10, 70, 380, 120),
+                Bounds = new Rectangle(20, 72, 410, 122),
                 TextAlign = ContentAlignment.MiddleCenter,
                 ForeColor = Color.White,
-                Font = GameFonts.Hud,
+                Font = GameFonts.ResultBody,
                 UseCompatibleTextRendering = true
             };
-            replayButton = MakeResultButton("PLAY AGAIN", new Point(55, 205));
-            exitButton = MakeResultButton("EXIT", new Point(205, 205));
+            replayButton = MakeResultButton("PLAY AGAIN", new Point(75, 206));
+            exitButton = MakeResultButton("EXIT", new Point(235, 206));
             replayButton.Click += (s, e) => Replay();
             exitButton.Click += (s, e) => Close();
 
@@ -506,7 +505,7 @@ namespace WinFormsApp1
             FlatStyle = FlatStyle.Flat,
             BackColor = Color.FromArgb(40, 40, 90),
             ForeColor = Color.White,
-            Font = GameFonts.Hud,
+            Font = GameFonts.ResultButton,
             UseCompatibleTextRendering = true
         };
 
