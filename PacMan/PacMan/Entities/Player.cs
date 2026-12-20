@@ -58,24 +58,25 @@ namespace PacMan.Entities
                 }
             }
 
-            float tileX = Col * TileSize;
-            float tileY = Row * TileSize;
-            float snapThreshold = Math.Max(2f, Speed * dt * 1.2f);
+            bool hasDesired = DesiredDirX != 0 || DesiredDirY != 0;
+            bool isReversing = hasDesired &&
+                               (DirX != 0 || DirY != 0) &&
+                               DesiredDirX == -DirX &&
+                               DesiredDirY == -DirY;
 
-            bool nearTile = Math.Abs(PixelX - tileX) <= snapThreshold &&
-                            Math.Abs(PixelY - tileY) <= snapThreshold;
-
-            if (nearTile)
+            if (isReversing)
             {
-                PixelX = tileX;
-                PixelY = tileY;
-
-                if ((DesiredDirX != 0 || DesiredDirY != 0) &&
-                    CanMoveTo(Row + DesiredDirY, Col + DesiredDirX, grid))
-                {
-                    DirX = DesiredDirX;
-                    DirY = DesiredDirY;
-                }
+                DirX = DesiredDirX;
+                DirY = DesiredDirY;
+            }
+            else if (IsAtTileCenter(0.01f) &&
+                     hasDesired &&
+                     (DesiredDirX != DirX || DesiredDirY != DirY) &&
+                     CanMoveTo(Row + DesiredDirY, Col + DesiredDirX, grid))
+            {
+                SnapToTileCenter();
+                DirX = DesiredDirX;
+                DirY = DesiredDirY;
             }
 
             MoveInCurrentDirection(dt, grid);

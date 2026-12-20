@@ -94,8 +94,7 @@ namespace PacMan.Entities
             if (player == null)
                 throw new InvalidOperationException("Ghost chưa được gán Player target.");
 
-            float snapThreshold = Math.Max(2f, Speed * dt * 1.2f);
-            if (IsAtTileCenter(snapThreshold) || (DirX == 0 && DirY == 0))
+            if (IsAtTileCenter(0.01f) || (DirX == 0 && DirY == 0))
             {
                 SnapToTileCenter();
                 (DirX, DirY) = movementStrategy.ChooseDirection(
