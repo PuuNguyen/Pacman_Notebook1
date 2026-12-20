@@ -26,7 +26,7 @@ namespace PacMan.Entities
             Image sprite,
             IGhostMovementStrategy movementStrategy,
             Random random,
-            float speed = 75f,
+            float speed = 102f,
             bool isBoss = false,
             bool isBossMinion = false)
             : base(tileSize, speed)

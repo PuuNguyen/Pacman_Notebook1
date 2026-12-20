@@ -221,7 +221,7 @@ namespace PacMan.Scenes
 
                 float difficulty = challengeElapsed / challengeDuration;
                 foreach (Ghost ghost in ghosts)
-                    ghost.Speed = 75f + 55f * difficulty;
+                    ghost.Speed = 96f + 30f * difficulty;
 
                 dotDecayElapsed += dt;
                 while (dotDecayElapsed >= 0.4f)
