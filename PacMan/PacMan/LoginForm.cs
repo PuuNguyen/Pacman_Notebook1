@@ -404,7 +404,7 @@ namespace WinFormsApp1
 
             TextRenderer.DrawText(
                 g,
-                "WASD / ARROWS  •  [M] SFX",
+                "WASD / ↑↓←→  •  [M] SFX",
                 legendFont,
                 new Rectangle(rect.X, dividerY + 4, rect.Width, rect.Bottom - dividerY - 6),
                 MutedText,
