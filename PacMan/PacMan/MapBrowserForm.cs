@@ -255,8 +255,11 @@ namespace WinFormsApp1
             foreach (Image sprite in _sprites.Values)
                 ImageAnimator.UpdateFrames(sprite);
             DrawPreview(g);
+            bool muted = SoundManager.IsMuted;
+            Color sfxColor = muted ? Color.Gray : Color.LimeGreen;
             DrawButton(g, _backRect, "Back", filled: false, hot: _hover == -2);
-            DrawButton(g, _soundRect, SoundManager.IsMuted ? "SFX: OFF" : "SFX: ON", filled: false, hot: _hover == -4);
+            DrawButton(g, _soundRect, muted ? "SFX: OFF" : "SFX: ON", filled: false, hot: _hover == -4,
+                textOverride: sfxColor, borderOverride: muted ? null : sfxColor);
             DrawButton(g, _playRect, "Play map", filled: true, hot: _hover == -3);
         }
 
@@ -264,8 +267,10 @@ namespace WinFormsApp1
         {
             DrawText(g, "Map browser", _titleFont, Pac, new Point(24, 20));
 
-            DrawText(g, _accountName, _bodyFont, Txt,
-                new Point(ClientSize.Width - 420, 20));
+            string accountText = _accountName.ToUpperInvariant();
+            SizeF accountSize = g.MeasureString(accountText, _bodyFont);
+            DrawText(g, accountText, _bodyFont, Txt,
+                new Point(Math.Max(320, ClientSize.Width - 24 - (int)Math.Ceiling(accountSize.Width)), 14));
         }
 
         private void DrawCards(Graphics g)
@@ -420,9 +425,10 @@ namespace WinFormsApp1
             g.DrawImage(sprite, rect);
         }
 
-        private void DrawButton(Graphics g, Rectangle r, string text, bool filled, bool hot)
+        private void DrawButton(Graphics g, Rectangle r, string text, bool filled, bool hot,
+            Color? textOverride = null, Color? borderOverride = null)
         {
-            Color border = filled ? Pac : hot ? Dim : Wall;
+            Color border = filled ? Pac : borderOverride ?? (hot ? Dim : Wall);
             using (var brush = new SolidBrush(filled ? (hot ? Color.White : Pac) : Ink))
                 g.FillRectangle(brush, r);
             using (var pen = new Pen(border, 4))
@@ -432,7 +438,7 @@ namespace WinFormsApp1
                 Alignment = StringAlignment.Center,
                 LineAlignment = StringAlignment.Center
             };
-            using var brushText = new SolidBrush(filled ? Ink : Txt);
+            using var brushText = new SolidBrush(filled ? Ink : textOverride ?? Txt);
             g.DrawString(text.ToUpperInvariant(), _buttonFont, brushText, r, format);
         }
 
