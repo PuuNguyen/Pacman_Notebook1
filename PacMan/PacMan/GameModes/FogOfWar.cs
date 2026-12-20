@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 
 namespace PacMan.GameModes
 {
@@ -15,7 +17,7 @@ namespace PacMan.GameModes
     {
         // ===== Chỉnh độ khó tại đây =====
         private const float PreviewTime = 4f;        // giây xem toàn map để ghi nhớ
-        private const float CloseTime = 5f;          // giây để sương mù thu từ ngoài vào
+        private const float CloseTime = 2.5f;        // giây để sương mù thu từ ngoài vào
         private const float SoftEdge = 0.30f;        // độ mờ của viền
         private const float MinRadiusTiles = 4f;     // bán kính vùng sáng bình thường
         private const float BoostRadiusTiles = 9f;   // bán kính khi ăn viên đầu
@@ -39,6 +41,12 @@ namespace PacMan.GameModes
         private float closeSpeed;
         private float boostTimer;
         private float currentBoostRadius;
+
+        private const int MaskScale = 3;
+        private Bitmap? fogMask;
+        private byte[]? maskBytes;
+        private int maskWidth;
+        private int maskHeight;
 
         public FogState State { get; private set; }
         public float PreviewRemaining => Math.Max(0f, PreviewTime - timer);
@@ -86,6 +94,37 @@ namespace PacMan.GameModes
             }
         }
 
+        private float ComputeInitialMaxRadius(IReadOnlyList<PointF> centers, RectangleF map)
+        {
+            if (centers.Count == 0 || map.Width <= 0f || map.Height <= 0f)
+                return minRadius + 1f;
+
+            const int steps = 24;
+            float maxMinDistSq = 0f;
+            for (int sy = 0; sy <= steps; sy++)
+            {
+                float y = map.Top + map.Height * sy / steps;
+                for (int sx = 0; sx <= steps; sx++)
+                {
+                    float x = map.Left + map.Width * sx / steps;
+                    float minDistSq = float.MaxValue;
+                    for (int k = 0; k < centers.Count; k++)
+                    {
+                        float dx = x - centers[k].X;
+                        float dy = y - centers[k].Y;
+                        float distSq = dx * dx + dy * dy;
+                        if (distSq < minDistSq)
+                            minDistSq = distSq;
+                    }
+
+                    if (minDistSq > maxMinDistSq)
+                        maxMinDistSq = minDistSq;
+                }
+            }
+
+            return Math.Max(minRadius + 1f, MathF.Sqrt(maxMinDistSq) / (1f - SoftEdge));
+        }
+
         /// <param name="center">Tâm Pacman (pixel)</param>
         /// <param name="map">Hình chữ nhật bao toàn bộ map (pixel)</param>
         public void Update(float dt, IReadOnlyList<PointF> centers, RectangleF map)
@@ -95,15 +134,8 @@ namespace PacMan.GameModes
                 timer += dt;
                 if (timer < PreviewTime) return;
 
-                // Vòng tròn đủ lớn để phủ hết map từ MỌI tâm sáng
-                float maxRadius = 0f;
-                foreach (PointF c in centers)
-                {
-                    float dx = Math.Max(c.X - map.Left, map.Right - c.X);
-                    float dy = Math.Max(c.Y - map.Top, map.Bottom - c.Y);
-                    maxRadius = Math.Max(maxRadius, MathF.Sqrt(dx * dx + dy * dy) / (1f - SoftEdge));
-                }
-                maxRadius = Math.Max(maxRadius, boostRadius + 1f);
+                // Vòng tròn vừa đủ để phủ hết map theo tâm sáng GẦN NHẤT
+                float maxRadius = ComputeInitialMaxRadius(centers, map);
                 radius = maxRadius;
                 closeSpeed = (maxRadius - minRadius) / CloseTime;
                 State = FogState.Closing;
@@ -115,17 +147,10 @@ namespace PacMan.GameModes
 
             if (State == FogState.Closing)
             {
-                if (boosted)
-                {
-                    if (radius < currentBoostRadius)
-                        State = FogState.Playing;
-                }
-                else
-                {
-                    radius = Math.Max(minRadius, radius - closeSpeed * dt);
-                    if (radius <= minRadius)
-                        State = FogState.Playing;
-                }
+                float stopRadius = boosted ? currentBoostRadius : minRadius;
+                radius = Math.Max(stopRadius, radius - closeSpeed * dt);
+                if (radius <= stopRadius)
+                    State = FogState.Playing;
                 return;
             }
 
@@ -138,55 +163,86 @@ namespace PacMan.GameModes
         }
 
         /// <summary>Vẽ sau cùng (sau map, ma, Pacman).</summary>
-        private static RectangleF Circle(PointF c, float r) => new(c.X - r, c.Y - r, r * 2, r * 2);
         public void Draw(Graphics g, IReadOnlyList<PointF> centers, RectangleF map)
         {
-            if (State == FogState.Preview) return;
+            if (State == FogState.Preview || centers.Count == 0 || map.Width <= 0f || map.Height <= 0f)
+                return;
+
+            int targetWidth = Math.Max(1, (int)MathF.Ceiling(map.Width / MaskScale));
+            int targetHeight = Math.Max(1, (int)MathF.Ceiling(map.Height / MaskScale));
+            if (fogMask == null || maskBytes == null || maskWidth != targetWidth || maskHeight != targetHeight)
+            {
+                fogMask?.Dispose();
+                maskWidth = targetWidth;
+                maskHeight = targetHeight;
+                fogMask = new Bitmap(maskWidth, maskHeight, PixelFormat.Format32bppArgb);
+                maskBytes = new byte[maskWidth * maskHeight * 4];
+            }
+
+            float outerRadius = Math.Max(1f, radius);
+            float coreRadius = outerRadius * (1f - SoftEdge);
+            float coreRadiusSq = coreRadius * coreRadius;
+            float outerRadiusSq = outerRadius * outerRadius;
+            float invFeather = 255f / Math.Max(1f, outerRadius - coreRadius);
+            float stepX = map.Width / maskWidth;
+            float stepY = map.Height / maskHeight;
+
+            int rowStride = maskWidth * 4;
+            for (int my = 0; my < maskHeight; my++)
+            {
+                float wy = map.Top + (my + 0.5f) * stepY;
+                int rowOffset = my * rowStride;
+                for (int mx = 0; mx < maskWidth; mx++)
+                {
+                    float wx = map.Left + (mx + 0.5f) * stepX;
+                    float minDistSq = float.MaxValue;
+                    for (int k = 0; k < centers.Count; k++)
+                    {
+                        float dx = wx - centers[k].X;
+                        float dy = wy - centers[k].Y;
+                        float distSq = dx * dx + dy * dy;
+                        if (distSq < minDistSq)
+                            minDistSq = distSq;
+                    }
+
+                    byte alpha;
+                    if (minDistSq <= coreRadiusSq)
+                        alpha = 0;
+                    else if (minDistSq >= outerRadiusSq)
+                        alpha = 255;
+                    else
+                        alpha = (byte)Math.Clamp((int)((MathF.Sqrt(minDistSq) - coreRadius) * invFeather), 0, 255);
+
+                    maskBytes[rowOffset + mx * 4 + 3] = alpha;
+                }
+            }
+
+            BitmapData data = fogMask.LockBits(
+                new Rectangle(0, 0, maskWidth, maskHeight),
+                ImageLockMode.WriteOnly,
+                PixelFormat.Format32bppArgb);
+            try
+            {
+                if (data.Stride == rowStride)
+                {
+                    Marshal.Copy(maskBytes, 0, data.Scan0, maskBytes.Length);
+                }
+                else
+                {
+                    for (int my = 0; my < maskHeight; my++)
+                        Marshal.Copy(maskBytes, my * rowStride, data.Scan0 + my * data.Stride, rowStride);
+                }
+            }
+            finally
+            {
+                fogMask.UnlockBits(data);
+            }
 
             GraphicsState saved = g.Save();
             g.SetClip(map);
-
-            // 1. Đen kịt ngoài hợp của các vòng tròn
-            using (var dark = new Region(map))
-            {
-                foreach (PointF c in centers)
-                {
-                    using var hole = new GraphicsPath();
-                    hole.AddEllipse(Circle(c, radius - 1f));
-                    dark.Exclude(hole);
-                }
-                g.FillRegion(Brushes.Black, dark);
-            }
-
-            // 2. Viền mờ của từng vòng (không đè lên lõi sáng của vòng khác)
-            float coreRadius = radius * (1f - SoftEdge);
-            for (int i = 0; i < centers.Count; i++)
-            {
-                GraphicsState ringState = g.Save();
-                for (int j = 0; j < centers.Count; j++)
-                {
-                    if (j == i) continue;
-                    using var core = new GraphicsPath();
-                    core.AddEllipse(Circle(centers[j], coreRadius));
-                    using var coreRegion = new Region(core);
-                    g.ExcludeClip(coreRegion);
-                }
-
-                using var inside = new GraphicsPath();
-                inside.AddEllipse(Circle(centers[i], radius));
-                using var brush = new PathGradientBrush(inside)
-                {
-                    CenterPoint = centers[i],
-                    InterpolationColors = new ColorBlend
-                    {
-                        Positions = new[] { 0f, SoftEdge, 1f },
-                        Colors = new[] { Color.Black, Color.FromArgb(0, 0, 0, 0), Color.FromArgb(0, 0, 0, 0) }
-                    }
-                };
-                g.FillPath(brush, inside);
-                g.Restore(ringState);
-            }
-
+            g.InterpolationMode = InterpolationMode.Bilinear;
+            g.PixelOffsetMode = PixelOffsetMode.Half;
+            g.DrawImage(fogMask, map);
             g.Restore(saved);
         }
 

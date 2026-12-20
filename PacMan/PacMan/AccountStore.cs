@@ -37,6 +37,22 @@ namespace WinFormsApp1
             return CryptographicOperations.FixedTimeEquals(actual, expected);
         }
 
+        public static void ResetPassword(string username, string newPassword, string confirmPassword)
+        {
+            username = username.Trim();
+            if (string.IsNullOrWhiteSpace(username))
+                throw new ArgumentException("Vui lòng nhập tên tài khoản.");
+            if (newPassword.Length < 8)
+                throw new ArgumentException("Mật khẩu mới cần có ít nhất 8 ký tự.");
+            if (!string.Equals(newPassword, confirmPassword, StringComparison.Ordinal))
+                throw new ArgumentException("Mật khẩu xác nhận không khớp.");
+
+            byte[] salt = RandomNumberGenerator.GetBytes(16);
+            byte[] hash = Rfc2898DeriveBytes.Pbkdf2(newPassword, salt, Iterations, HashAlgorithmName.SHA256, 32);
+            if (!Provider.UpdateAccountPassword(username, salt, hash))
+                throw new ArgumentException("Không tìm thấy tài khoản này.");
+        }
+
         private static bool IsValidUsername(string username)
         {
             foreach (char character in username)

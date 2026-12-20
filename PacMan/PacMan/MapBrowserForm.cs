@@ -533,15 +533,26 @@ namespace WinFormsApp1
                 {
                     if (IsDisposed) return;
                     _bestScores = Provider.GetBestScores(_accountName);
-                    Invalidate();
                     if (mapView.ReplayRequested)
+                    {
                         OpenMap(path, mode);     // chơi lại đúng map và chế độ vừa chơi
+                        return;
+                    }
+                    Show();
+                    Activate();
+                    Invalidate();
                 };
-                mapView.Show(this);
+                Hide();
+                mapView.Show();
             }
             catch (Exception ex) when (ex is IOException || ex is ArgumentException ||
                                        ex is UnauthorizedAccessException)
             {
+                if (!Visible)
+                {
+                    Show();
+                    Activate();
+                }
                 MessageBox.Show(this, "Không thể mở màn chơi: " + ex.Message,
                     "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
