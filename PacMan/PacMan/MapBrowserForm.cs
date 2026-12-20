@@ -243,6 +243,9 @@ namespace WinFormsApp1
 
         protected override void OnPaint(PaintEventArgs e)
         {
+            if (Disposing || IsDisposed)
+                return;
+
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.None;
             g.InterpolationMode = InterpolationMode.NearestNeighbor;
@@ -598,6 +601,7 @@ namespace WinFormsApp1
 
         protected override void Dispose(bool disposing)
         {
+            base.Dispose(disposing);
             if (disposing)
             {
                 foreach (Bitmap thumb in _thumbs)
@@ -615,7 +619,6 @@ namespace WinFormsApp1
                 _buttonFont.Dispose();
                 _gameMode.Dispose();
             }
-            base.Dispose(disposing);
         }
     }
 }

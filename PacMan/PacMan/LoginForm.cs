@@ -576,7 +576,6 @@ namespace WinFormsApp1
                 var browser = new MapBrowserForm(username);
                 browser.FormClosed += (s, e) =>
                 {
-                    browser.Dispose();
                     if (!IsDisposed)
                     {
                         passwordTextBox.Clear();

@@ -244,8 +244,9 @@ namespace WinFormsApp1
                 input.KeyDown(e.KeyCode);
             };
             KeyUp += (s, e) => input.KeyUp(e.KeyCode);
+            Deactivate += (s, e) => input.Clear();
 
-            gameLoop = new GameLoop(this, playScene);
+            gameLoop = new GameLoop(this, playScene, attachPaint: false);
             Shown += (s, e) =>
             {
                 SoundManager.PlayStart();
@@ -327,7 +328,7 @@ namespace WinFormsApp1
                 timerLabel?.Right + 24 ?? secondScoreLabel?.Right + 24 ?? scoreLabel.Right + 30, scoreLabel.Top);
             if (secondLivesLabel != null)
             {
-                secondLivesLabel.Text = "P2 LIVES:";
+                secondLivesLabel.Text = computerOpponent ? "MÁY LIVES:" : "P2 LIVES:";
                 secondLivesLabel.Location = new Point(secondScoreLabel!.Right + 24, secondScoreLabel.Top);
             }
 
