@@ -149,9 +149,9 @@ namespace PacMan.GameModes
         {
             return minionIndex switch
             {
-                0 => new ChaseDFSGhostMovementStrategy(slot: 0),
+                0 => new RandomGhostMovementStrategy(),
                 1 => new RandomGhostMovementStrategy(),
-                2 => new HybridChaseGhostMovementStrategy(),
+                2 => new RandomGhostMovementStrategy(),
                 _ => strategyFactory('W')
             };
         }
@@ -244,7 +244,7 @@ namespace PacMan.GameModes
             {
                 for (int column = 0; column < map.Columns; column++)
                 {
-                    if ((map.Grid[row, column] == '.' || map.Grid[row, column] == ' ') &&
+                    if (map.Grid[row, column] == '.' &&
                         IsWalkableSpawnPosition(row, column))
                         candidates.Add((row, column));
                 }

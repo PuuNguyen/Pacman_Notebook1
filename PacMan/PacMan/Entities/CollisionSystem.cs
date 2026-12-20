@@ -135,6 +135,7 @@ namespace PacMan.Entities
                 player.Score += 100;
                 player.ActivatePowerMode();
                 PowerItemCollected?.Invoke();
+                if (--dotsRemaining <= 0) IsLevelCleared = true;
             }
             else if (tile == 'S')
             {
