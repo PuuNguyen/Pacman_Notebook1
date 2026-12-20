@@ -178,7 +178,17 @@ namespace PacMan.Entities
                 --player.Lives;
                 PlayerDied?.Invoke();
                 if (player.Lives <= 0)
+                {
+                    foreach (Player other in players)
+                    {
+                        if (other.Lives > 0)
+                        {
+                            RespawnGhosts();
+                            break;
+                        }
+                    }
                     return;
+                }
                 deathTimers[playerIndex] = Player.DeathDuration;
                 FreezeGhosts(Player.DeathDuration);
             }
@@ -197,12 +207,21 @@ namespace PacMan.Entities
         }
         public void RegisterGhostStart(Ghost ghost)
         {
-            ghostStarts[ghost] = (ghost.Row, ghost.Col);
+            RegisterGhostStart(ghost, ghost.Row, ghost.Col);
         }
+
+        public void RegisterGhostStart(Ghost ghost, int startRow, int startCol)
+        {
+            ghostStarts[ghost] = (startRow, startCol);
+        }
+
         private void RespawnGhosts()
         {
             foreach (Ghost ghost in ghosts)
             {
+                if (ghost.IsDefeated)
+                    continue;
+
                 if (!ghostStarts.TryGetValue(ghost, out var start))
                     continue;
 
