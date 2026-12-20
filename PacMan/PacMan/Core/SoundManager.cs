@@ -7,7 +7,7 @@ namespace PacMan.Core
     public static class SoundManager
     {
         private const int SampleRate = 22050;
-        private const long CoinThrottleMs = 90;
+        private const long CoinThrottleMs = 65;
 
         private enum WaveType
         {
@@ -23,15 +23,15 @@ namespace PacMan.Core
             double Volume = 0.25,
             WaveType Wave = WaveType.Square);
 
-        private readonly record struct SoundClip(byte[] WavBytes, int DurationMs);
+        private readonly record struct SoundClip(SoundPlayer? Player, int DurationMs);
 
         private static readonly object SyncRoot = new();
 
         private static readonly SoundClip CoinClipA = CreateClip(
-            new Note(520, 740, 68, 0.20, WaveType.Triangle));
+            new Note(520, 740, 95, 0.26, WaveType.Triangle));
 
         private static readonly SoundClip CoinClipB = CreateClip(
-            new Note(440, 620, 68, 0.20, WaveType.Triangle));
+            new Note(440, 620, 95, 0.26, WaveType.Triangle));
 
         private static readonly SoundClip PowerUpClip = CreateClip(
             new Note(440, 440, 75, 0.24, WaveType.Square),
@@ -83,7 +83,6 @@ namespace PacMan.Core
             new Note(990, 990, 75, 0.21, WaveType.Triangle));
 
         private static SoundPlayer? activePlayer;
-        private static MemoryStream? activeStream;
         private static long busyUntilTick;
         private static int currentPriority;
         private static long lastCoinTick;
@@ -166,19 +165,16 @@ namespace PacMan.Core
 
         private static void PlayLocked(SoundClip clip, int priority, long now)
         {
+            if (clip.Player == null)
+                return;
+
             if (now < busyUntilTick && priority < currentPriority)
                 return;
 
-            StopAllInternal();
-
             try
             {
-                var stream = new MemoryStream(clip.WavBytes, writable: false);
-                var player = new SoundPlayer(stream);
-                player.Play();
-
-                activeStream = stream;
-                activePlayer = player;
+                clip.Player.Play();
+                activePlayer = clip.Player;
                 busyUntilTick = now + clip.DurationMs;
                 currentPriority = priority;
             }
@@ -198,7 +194,6 @@ namespace PacMan.Core
                 try
                 {
                     activePlayer.Stop();
-                    activePlayer.Dispose();
                 }
                 catch
                 {
@@ -206,12 +201,6 @@ namespace PacMan.Core
                 }
 
                 activePlayer = null;
-            }
-
-            if (activeStream != null)
-            {
-                activeStream.Dispose();
-                activeStream = null;
             }
         }
 
@@ -222,7 +211,17 @@ namespace PacMan.Core
                 totalDurationMs += note.DurationMs;
 
             byte[] wavBytes = SynthesizeWav(notes);
-            return new SoundClip(wavBytes, totalDurationMs);
+            try
+            {
+                using var stream = new MemoryStream(wavBytes, writable: false);
+                var player = new SoundPlayer(stream);
+                player.Load();
+                return new SoundClip(player, totalDurationMs);
+            }
+            catch
+            {
+                return new SoundClip(null, totalDurationMs);
+            }
         }
 
         private static byte[] SynthesizeWav(params Note[] notes)

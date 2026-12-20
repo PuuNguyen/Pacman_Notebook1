@@ -1,8 +1,14 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
+using System.IO;
+using System.Linq;
 using System.Windows.Forms;
 using LiteDB;
 using PacMan.Core;
+using PacMan.Maps;
 
 namespace WinFormsApp1
 {
@@ -15,68 +21,127 @@ namespace WinFormsApp1
             ResetPassword
         }
 
+        private static readonly Color BgDark = Color.FromArgb(5, 1, 15);
+        private static readonly Color CardBg = Color.FromArgb(11, 11, 58);
+        private static readonly Color CardBorder = Color.FromArgb(33, 33, 222);
+        private static readonly Color InputBg = Color.FromArgb(11, 11, 58);
+        private static readonly Color InputBorder = Color.FromArgb(33, 33, 222);
+        private static readonly Color InputFocusBorder = Color.FromArgb(74, 130, 255);
+        private static readonly Color WallFill = Color.FromArgb(11, 11, 106);
+        private static readonly Color WallOutline = Color.FromArgb(33, 33, 222);
+        private static readonly Color PacYellow = Color.FromArgb(255, 238, 0);
+        private static readonly Color NeonCyan = Color.FromArgb(95, 155, 255);
+        private static readonly Color GradStart = Color.FromArgb(33, 33, 222);
+        private static readonly Color GradEnd = Color.FromArgb(59, 130, 246);
+        private static readonly Color LabelColor = Color.FromArgb(106, 106, 224);
+        private static readonly Color TextLight = Color.FromArgb(244, 241, 255);
+        private static readonly Color MutedText = Color.FromArgb(106, 106, 224);
         private static readonly Color WarningColor = Color.FromArgb(255, 170, 110);
+        private static readonly Color SuccessColor = Color.FromArgb(110, 231, 183);
 
-        private readonly TextBox usernameTextBox = new();
-        private readonly TextBox passwordTextBox = new();
-        private readonly TextBox confirmPasswordTextBox = new();
-        private readonly Label subtitle;
+        private static readonly Rectangle LeftCardRect = new(24, 24, 250, 372);
+        private const int RightX = 308;
+        private const int RightWidth = 420;
+
+        private readonly Dictionary<char, Image> previewSprites = new();
+        private readonly List<MemoryStream> spriteStreams = new();
+        private readonly Map? previewMap;
+
+        private readonly Font arcadeTitleFont = new("Consolas", 21f, FontStyle.Bold);
+        private readonly Font glowTitleFont = new("Consolas", 24f, FontStyle.Bold);
+        private readonly Font fieldLabelFont = new("Consolas", 8.5f, FontStyle.Bold);
+        private readonly Font inputFont = new("Consolas", 11.5f, FontStyle.Regular);
+        private readonly Font buttonFont = new("Consolas", 9.5f, FontStyle.Bold);
+        private readonly Font messageFont = new("Consolas", 8.5f, FontStyle.Bold);
+        private readonly Font linkFont = new("Consolas", 9.5f, FontStyle.Underline);
+
+        private readonly RoundedInputBox usernameBox;
+        private readonly RoundedInputBox passwordBox;
+        private readonly RoundedInputBox confirmPasswordBox;
+        private readonly TextBox usernameTextBox;
+        private readonly TextBox passwordTextBox;
+        private readonly TextBox confirmPasswordTextBox;
+        private readonly Label usernameLabel;
         private readonly Label passwordLabel;
         private readonly Label confirmPasswordLabel;
-        private readonly Label messageLabel = new();
-        private readonly Button submitButton;
-        private readonly Button modeButton;
-        private readonly Button forgotButton;
+        private readonly Label messageLabel;
+        private readonly RoundedButton submitButton;
+        private readonly RoundedButton modeButton;
+        private readonly Label forgotLink;
+
         private AuthMode authMode = AuthMode.Login;
+        private bool showPassword;
 
         public LoginForm()
         {
-            Text = "PAC-MAN ARCADE | TÀI KHOẢN";
-            ClientSize = new Size(440, 420);
+            Text = "PAC-MAN ARCADE | ĐĂNG NHẬP";
+            ClientSize = new Size(760, 420);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            BackColor = Color.FromArgb(5, 7, 16);
-            ForeColor = Color.White;
+            BackColor = BgDark;
+            ForeColor = TextLight;
+            DoubleBuffered = true;
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
+                     ControlStyles.OptimizedDoubleBuffer, true);
 
-            var title = new Label
+            LoadPreviewSprites();
+            previewMap = LoadRandomMap();
+
+            usernameLabel = CreateFieldLabel("TÊN TÀI KHOẢN", 116);
+            usernameBox = new RoundedInputBox(inputFont, showEyeToggle: false)
             {
-                Text = "PAC-MAN ARCADE",
-                Font = new Font("Consolas", 20, FontStyle.Bold),
-                ForeColor = Color.FromArgb(91, 151, 255),
-                AutoSize = true,
-                Location = new Point(50, 24)
+                Bounds = new Rectangle(RightX, 138, RightWidth, 42)
             };
-            subtitle = new Label
+            usernameTextBox = usernameBox.InnerTextBox;
+
+            passwordLabel = CreateFieldLabel("MẬT KHẨU", 192);
+            passwordBox = new RoundedInputBox(inputFont, showEyeToggle: true)
             {
-                Text = "DEVELOPMENT MODE",
-                Font = new Font("Consolas", 9, FontStyle.Bold),
-                ForeColor = Color.FromArgb(170, 190, 220),
-                AutoSize = true,
-                Location = new Point(54, 66)
+                Bounds = new Rectangle(RightX, 214, RightWidth, 42)
             };
-            Controls.Add(title);
-            Controls.Add(subtitle);
-            AddField("TÊN TÀI KHOẢN", usernameTextBox, 108);
-            passwordLabel = AddField("MẬT KHẨU", passwordTextBox, 174);
-            passwordTextBox.UseSystemPasswordChar = true;
-            confirmPasswordLabel = AddField("XÁC NHẬN MẬT KHẨU", confirmPasswordTextBox, 240);
-            confirmPasswordTextBox.UseSystemPasswordChar = true;
+            passwordTextBox = passwordBox.InnerTextBox;
+            passwordTextBox.PasswordChar = '●';
+            passwordBox.EyeClicked += TogglePasswordVisibility;
 
-            messageLabel.Location = new Point(54, 238);
-            messageLabel.Size = new Size(332, 42);
-            messageLabel.ForeColor = WarningColor;
-            messageLabel.Font = new Font("Consolas", 8, FontStyle.Bold);
-            Controls.Add(messageLabel);
+            confirmPasswordLabel = CreateFieldLabel("XÁC NHẬN MẬT KHẨU", 242);
+            confirmPasswordBox = new RoundedInputBox(inputFont, showEyeToggle: true)
+            {
+                Bounds = new Rectangle(RightX, 264, RightWidth, 42)
+            };
+            confirmPasswordTextBox = confirmPasswordBox.InnerTextBox;
+            confirmPasswordTextBox.PasswordChar = '●';
+            confirmPasswordBox.EyeClicked += TogglePasswordVisibility;
 
-            submitButton = MakeButton("ĐĂNG NHẬP", 54, 288, 156);
+            messageLabel = new Label
+            {
+                Bounds = new Rectangle(RightX, 266, RightWidth, 34),
+                ForeColor = WarningColor,
+                Font = messageFont,
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+
+            submitButton = new RoundedButton(isPrimary: true)
+            {
+                Text = "ĐĂNG NHẬP",
+                Bounds = new Rectangle(RightX, 304, 202, 44),
+                Font = buttonFont,
+                Cursor = Cursors.Hand
+            };
             submitButton.Click += (sender, args) =>
             {
                 SoundManager.PlayClick();
                 Submit();
             };
-            modeButton = MakeButton("TẠO TÀI KHOẢN", 220, 288, 166);
+
+            modeButton = new RoundedButton(isPrimary: false)
+            {
+                Text = "TẠO TÀI KHOẢN",
+                Bounds = new Rectangle(RightX + 216, 304, 204, 44),
+                Font = buttonFont,
+                Cursor = Cursors.Hand
+            };
             modeButton.Click += (sender, args) =>
             {
                 if (authMode == AuthMode.ResetPassword)
@@ -90,36 +155,250 @@ namespace WinFormsApp1
                     ApplyMode(authMode == AuthMode.Login ? AuthMode.Register : AuthMode.Login);
                 }
             };
-            forgotButton = MakeButton("QUÊN MẬT KHẨU?", 54, 344, 332);
-            forgotButton.Height = 38;
-            forgotButton.Click += (sender, args) =>
+
+            forgotLink = new Label
+            {
+                Text = "Quên mật khẩu?",
+                Bounds = new Rectangle(RightX + 120, 360, 180, 26),
+                Font = linkFont,
+                ForeColor = MutedText,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Cursor = Cursors.Hand
+            };
+            forgotLink.MouseEnter += (s, e) => forgotLink.ForeColor = InputFocusBorder;
+            forgotLink.MouseLeave += (s, e) => forgotLink.ForeColor = MutedText;
+            forgotLink.Click += (sender, args) =>
             {
                 SoundManager.PlayClick();
                 ApplyMode(AuthMode.ResetPassword, "Nhập tên tài khoản và mật khẩu mới (tối thiểu 8 ký tự).");
             };
-            Controls.Add(submitButton);
-            Controls.Add(modeButton);
-            Controls.Add(forgotButton);
+
+            Controls.AddRange(new Control[]
+            {
+                usernameLabel,
+                usernameBox,
+                passwordLabel,
+                passwordBox,
+                confirmPasswordLabel,
+                confirmPasswordBox,
+                messageLabel,
+                submitButton,
+                modeButton,
+                forgotLink
+            });
+
             AcceptButton = submitButton;
             ApplyMode(AuthMode.Login);
         }
 
-        private Label AddField(string labelText, TextBox textBox, int top)
+        private Label CreateFieldLabel(string text, int top) => new()
         {
-            var label = new Label
+            Text = text,
+            Location = new Point(RightX + 2, top),
+            AutoSize = true,
+            ForeColor = LabelColor,
+            Font = fieldLabelFont
+        };
+
+        private void TogglePasswordVisibility()
+        {
+            SoundManager.PlayClick();
+            showPassword = !showPassword;
+            char maskChar = showPassword ? '\0' : '●';
+            passwordTextBox.PasswordChar = maskChar;
+            confirmPasswordTextBox.PasswordChar = maskChar;
+            passwordBox.SetPasswordVisible(showPassword);
+            confirmPasswordBox.SetPasswordVisible(showPassword);
+        }
+
+        private void LoadPreviewSprites()
+        {
+            AddSprite('P', global::PacMan.Properties.Resources.pacman);
+            AddSprite('.', global::PacMan.Properties.Resources.Coin);
+            AddSprite('R', global::PacMan.Properties.Resources.RedGhost);
+            AddSprite('G', global::PacMan.Properties.Resources.GreenGhost);
+            AddSprite('O', global::PacMan.Properties.Resources.OrangeGhost);
+            AddSprite('Y', global::PacMan.Properties.Resources.YellowGhost);
+            AddSprite('B', global::PacMan.Properties.Resources.BossGhost);
+            AddSprite('W', global::PacMan.Properties.Resources.WhiteGhost);
+            AddSprite('A', global::PacMan.Properties.Resources.k);
+        }
+
+        private void AddSprite(char tile, byte[] data)
+        {
+            var stream = new MemoryStream(data);
+            spriteStreams.Add(stream);
+            previewSprites[tile] = Image.FromStream(stream);
+        }
+
+        private static Map? LoadRandomMap()
+        {
+            try
             {
-                Text = labelText,
-                Location = new Point(54, top),
-                AutoSize = true,
-                ForeColor = Color.FromArgb(119, 181, 255),
-                Font = new Font("Consolas", 8, FontStyle.Bold)
+                string? mapsDir = FindMapsFolder();
+                if (mapsDir != null)
+                {
+                    string[] files = Directory.GetFiles(mapsDir, "*.txt");
+                    if (files.Length > 0)
+                    {
+                        string chosen = files[Random.Shared.Next(files.Length)];
+                        return Map.FromFile(chosen);
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is IOException || ex is ArgumentException || ex is UnauthorizedAccessException)
+            {
+                // Fall back to embedded mini maze below.
+            }
+
+            return BuildFallbackMap();
+        }
+
+        private static string? FindMapsFolder()
+        {
+            var directory = new DirectoryInfo(AppContext.BaseDirectory);
+            while (directory != null)
+            {
+                string candidate = Path.Combine(directory.FullName, "Maps");
+                if (Directory.Exists(candidate))
+                    return candidate;
+                directory = directory.Parent;
+            }
+            return null;
+        }
+
+        private static Map BuildFallbackMap()
+        {
+            string[] rows =
+            {
+                "#############",
+                "#P....#....R#",
+                "#.###.#.###.#",
+                "#...#...#...#",
+                "###.#.#.#.###",
+                "#..G..#..O..#",
+                "#############"
             };
-            Controls.Add(label);
-            textBox.Location = new Point(54, top + 22);
-            textBox.Size = new Size(332, 30);
-            textBox.Font = new Font("Consolas", 11, FontStyle.Regular);
-            Controls.Add(textBox);
-            return label;
+            return new Map(string.Join('\n', rows));
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+
+            using (var borderPen = new Pen(CardBorder, 1))
+                g.DrawRectangle(borderPen, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
+
+            DrawLeftArcadeCard(g);
+            DrawRightHeader(g);
+        }
+
+        private void DrawLeftArcadeCard(Graphics g)
+        {
+            using (GraphicsPath cardPath = CreateRoundedRect(LeftCardRect, 14))
+            {
+                using (var bgBrush = new SolidBrush(CardBg))
+                    g.FillPath(bgBrush, cardPath);
+                using var borderPen = new Pen(CardBorder, 2f);
+                g.DrawPath(borderPen, cardPath);
+            }
+
+            using var centerFormat = new StringFormat
+            {
+                Alignment = StringAlignment.Center,
+                LineAlignment = StringAlignment.Center
+            };
+
+            using (var titleBrush = new SolidBrush(PacYellow))
+                g.DrawString("PAC-MAN\nARCADE", arcadeTitleFont, titleBrush,
+                    new RectangleF(LeftCardRect.X, LeftCardRect.Y + 18, LeftCardRect.Width, 66), centerFormat);
+
+            var mazeArea = new Rectangle(LeftCardRect.X + 16, LeftCardRect.Y + 94, LeftCardRect.Width - 32, 260);
+            using (GraphicsPath mazePath = CreateRoundedRect(mazeArea, 10))
+            {
+                using var mazeBg = new SolidBrush(BgDark);
+                g.FillPath(mazeBg, mazePath);
+                using var mazeBorder = new Pen(CardBorder, 1.5f);
+                g.DrawPath(mazeBorder, mazePath);
+            }
+
+            if (previewMap != null)
+                DrawMiniMap(g, previewMap, Rectangle.Inflate(mazeArea, -8, -8));
+        }
+
+        private void DrawMiniMap(Graphics g, Map map, Rectangle bounds)
+        {
+            GraphicsState state = g.Save();
+            g.SmoothingMode = SmoothingMode.None;
+            g.InterpolationMode = InterpolationMode.NearestNeighbor;
+            g.PixelOffsetMode = PixelOffsetMode.Half;
+
+            int tile = Math.Max(4, Math.Min(bounds.Width / map.Columns, bounds.Height / map.Rows));
+            int drawWidth = tile * map.Columns;
+            int drawHeight = tile * map.Rows;
+            int offsetX = bounds.X + (bounds.Width - drawWidth) / 2;
+            int offsetY = bounds.Y + (bounds.Height - drawHeight) / 2;
+
+            using var wallFill = new SolidBrush(WallFill);
+            using var wallPen = new Pen(WallOutline, 1f);
+            using var coinBrush = new SolidBrush(Color.FromArgb(245, 200, 120));
+            using var orbBrush = new SolidBrush(Color.FromArgb(140, 235, 255));
+
+            for (int r = 0; r < map.Rows; r++)
+            {
+                for (int c = 0; c < map.Columns; c++)
+                {
+                    int x = offsetX + c * tile;
+                    int y = offsetY + r * tile;
+                    char ch = map.Grid[r, c];
+
+                    if (ch == '#')
+                    {
+                        g.FillRectangle(wallFill, x, y, tile, tile);
+                        if (tile >= 5)
+                            g.DrawRectangle(wallPen, x, y, tile - 1, tile - 1);
+                    }
+                    else if (ch == '.')
+                    {
+                        int dot = Math.Max(2, tile / 3);
+                        g.FillRectangle(coinBrush, x + (tile - dot) / 2, y + (tile - dot) / 2, dot, dot);
+                    }
+                    else if (ch == 'S')
+                    {
+                        int orb = Math.Max(4, tile - 2);
+                        g.FillEllipse(orbBrush, x + (tile - orb) / 2, y + (tile - orb) / 2, orb, orb);
+                    }
+                    else if (previewSprites.TryGetValue(ch, out Image? sprite))
+                    {
+                        g.DrawImage(sprite, x, y, tile, tile);
+                    }
+                }
+            }
+
+            g.Restore(state);
+        }
+
+        private void DrawRightHeader(Graphics g)
+        {
+            using var centerFormat = new StringFormat
+            {
+                Alignment = StringAlignment.Center,
+                LineAlignment = StringAlignment.Center
+            };
+
+            var titleRect = new RectangleF(RightX, 24, RightWidth, 44);
+            using (var glowBrush = new SolidBrush(Color.FromArgb(40, 33, 33, 222)))
+            {
+                for (int dx = -2; dx <= 2; dx += 2)
+                    for (int dy = -2; dy <= 2; dy += 2)
+                        g.DrawString("PAC-MAN ARCADE", glowTitleFont, glowBrush,
+                            new RectangleF(titleRect.X + dx, titleRect.Y + dy, titleRect.Width, titleRect.Height), centerFormat);
+            }
+            using (var titleBrush = new SolidBrush(NeonCyan))
+                g.DrawString("PAC-MAN ARCADE", glowTitleFont, titleBrush, titleRect, centerFormat);
         }
 
         private void ApplyMode(AuthMode mode, string? statusMessage = null, bool isSuccess = false)
@@ -127,16 +406,26 @@ namespace WinFormsApp1
             authMode = mode;
             bool isReset = mode == AuthMode.ResetPassword;
 
-            subtitle.Text = mode switch
-            {
-                AuthMode.Register => "TẠO TÀI KHOẢN CỤC BỘ MỚI",
-                AuthMode.ResetPassword => "ĐẶT LẠI MẬT KHẨU CỤC BỘ",
-                _ => "ĐĂNG NHẬP TÀI KHOẢN CỤC BỘ"
-            };
-            passwordLabel.Text = isReset ? "MẬT KHẨU MỚI" : "MẬT KHẨU";
-            confirmPasswordLabel.Visible = isReset;
-            confirmPasswordTextBox.Visible = isReset;
+            usernameLabel.Top = isReset ? 82 : 102;
+            usernameBox.Top = usernameLabel.Top + 20;
 
+            passwordLabel.Text = isReset ? "MẬT KHẨU MỚI" : "MẬT KHẨU";
+            passwordLabel.Top = isReset ? 150 : 182;
+            passwordBox.Top = passwordLabel.Top + 20;
+
+            confirmPasswordLabel.Visible = isReset;
+            confirmPasswordBox.Visible = isReset;
+            confirmPasswordLabel.Top = 218;
+            confirmPasswordBox.Top = 238;
+
+            messageLabel.Location = new Point(RightX, isReset ? 286 : 254);
+            messageLabel.Size = new Size(RightWidth, isReset ? 28 : 32);
+            messageLabel.ForeColor = isSuccess ? SuccessColor : WarningColor;
+            messageLabel.Text = statusMessage ?? (mode == AuthMode.Register ? "Mật khẩu tối thiểu 8 ký tự." : string.Empty);
+
+            int buttonY = isReset ? 324 : 296;
+            submitButton.Top = buttonY;
+            modeButton.Top = buttonY;
             submitButton.Text = mode switch
             {
                 AuthMode.Register => "TẠO TÀI KHOẢN",
@@ -149,37 +438,20 @@ namespace WinFormsApp1
                 AuthMode.ResetPassword => "QUAY LẠI",
                 _ => "TẠO TÀI KHOẢN"
             };
-            forgotButton.Visible = !isReset;
 
-            int buttonY = isReset ? 352 : 288;
-            submitButton.Top = buttonY;
-            modeButton.Top = buttonY;
-            messageLabel.Location = new Point(54, isReset ? 302 : 238);
-            messageLabel.ForeColor = isSuccess ? Color.LightGreen : WarningColor;
-            messageLabel.Text = statusMessage ?? (mode == AuthMode.Register ? "Mật khẩu tối thiểu 8 ký tự." : string.Empty);
-
+            forgotLink.Top = 354;
+            forgotLink.Visible = !isReset;
+            showPassword = false;
+            passwordTextBox.PasswordChar = '●';
+            confirmPasswordTextBox.PasswordChar = '●';
+            passwordBox.SetPasswordVisible(false);
+            confirmPasswordBox.SetPasswordVisible(false);
             passwordTextBox.Clear();
             confirmPasswordTextBox.Clear();
-        }
 
-        private Button MakeButton(string text, int left, int top, int width)
-        {
-            var button = new Button
-            {
-                Text = text,
-                Location = new Point(left, top),
-                Size = new Size(width, 42),
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(18, 30, 68),
-                ForeColor = Color.FromArgb(150, 195, 255),
-                Font = new Font("Consolas", 8, FontStyle.Bold),
-                Cursor = Cursors.Hand
-            };
-            button.FlatAppearance.BorderColor = Color.FromArgb(55, 95, 190);
-            button.FlatAppearance.BorderSize = 1;
-            button.FlatAppearance.MouseOverBackColor = Color.FromArgb(28, 46, 102);
-            button.FlatAppearance.MouseDownBackColor = Color.FromArgb(39, 68, 145);
-            return button;
+            submitButton.Invalidate();
+            modeButton.Invalidate();
+            Invalidate(new Rectangle(RightX, 0, RightWidth + 32, 230));
         }
 
         private void Submit()
@@ -229,6 +501,241 @@ namespace WinFormsApp1
                                              exception is UnauthorizedAccessException || exception is FormatException)
             {
                 messageLabel.Text = exception.Message;
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                foreach (Image sprite in previewSprites.Values)
+                    sprite.Dispose();
+                foreach (MemoryStream stream in spriteStreams)
+                    stream.Dispose();
+
+                arcadeTitleFont.Dispose();
+                glowTitleFont.Dispose();
+                fieldLabelFont.Dispose();
+                inputFont.Dispose();
+                buttonFont.Dispose();
+                messageFont.Dispose();
+                linkFont.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        private static GraphicsPath CreateRoundedRect(Rectangle rect, int radius)
+        {
+            var path = new GraphicsPath();
+            int diameter = Math.Max(2, radius * 2);
+            var arc = new Rectangle(rect.Location, new Size(diameter, diameter));
+
+            path.AddArc(arc, 180, 90);
+            arc.X = rect.Right - diameter;
+            path.AddArc(arc, 270, 90);
+            arc.Y = rect.Bottom - diameter;
+            path.AddArc(arc, 0, 90);
+            arc.X = rect.Left;
+            path.AddArc(arc, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+
+        private sealed class RoundedInputBox : Panel
+        {
+            private readonly bool hasEyeToggle;
+            private bool isFocused;
+            private bool isPasswordVisible;
+            private bool isEyeHovered;
+
+            public TextBox InnerTextBox { get; }
+            public event Action? EyeClicked;
+
+            public void SetPasswordVisible(bool visible)
+            {
+                if (isPasswordVisible == visible) return;
+                isPasswordVisible = visible;
+                Invalidate();
+            }
+
+            public RoundedInputBox(Font textFont, bool showEyeToggle)
+            {
+                hasEyeToggle = showEyeToggle;
+                BackColor = BgDark;
+                DoubleBuffered = true;
+                SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
+                         ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+
+                InnerTextBox = new TextBox
+                {
+                    BorderStyle = BorderStyle.None,
+                    BackColor = InputBg,
+                    ForeColor = TextLight,
+                    Font = textFont,
+                    Location = new Point(14, 11),
+                    Width = Width - (hasEyeToggle ? 54 : 28)
+                };
+                InnerTextBox.GotFocus += (s, e) => { isFocused = true; Invalidate(); };
+                InnerTextBox.LostFocus += (s, e) => { isFocused = false; Invalidate(); };
+                Controls.Add(InnerTextBox);
+
+                Cursor = Cursors.IBeam;
+            }
+
+            protected override void OnResize(EventArgs eventargs)
+            {
+                base.OnResize(eventargs);
+                InnerTextBox.Location = new Point(14, Math.Max(6, (Height - InnerTextBox.Height) / 2));
+                InnerTextBox.Width = Math.Max(40, Width - (hasEyeToggle ? 54 : 28));
+            }
+
+            private Rectangle EyeHitRect => new(Width - 38, 0, 38, Height);
+
+            protected override void OnMouseMove(MouseEventArgs e)
+            {
+                base.OnMouseMove(e);
+                if (!hasEyeToggle) return;
+                bool over = EyeHitRect.Contains(e.Location);
+                if (over != isEyeHovered)
+                {
+                    isEyeHovered = over;
+                    Cursor = over ? Cursors.Hand : Cursors.IBeam;
+                    Invalidate();
+                }
+            }
+
+            protected override void OnMouseLeave(EventArgs e)
+            {
+                base.OnMouseLeave(e);
+                if (isEyeHovered)
+                {
+                    isEyeHovered = false;
+                    Cursor = Cursors.IBeam;
+                    Invalidate();
+                }
+            }
+
+            protected override void OnMouseDown(MouseEventArgs e)
+            {
+                base.OnMouseDown(e);
+                if (hasEyeToggle && EyeHitRect.Contains(e.Location))
+                    EyeClicked?.Invoke();
+                else
+                    InnerTextBox.Focus();
+            }
+
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                Graphics g = e.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(BgDark);
+
+                var rect = new Rectangle(1, 1, Width - 3, Height - 3);
+                using GraphicsPath path = CreateRoundedRect(rect, 9);
+                using (var fill = new SolidBrush(InputBg))
+                    g.FillPath(fill, path);
+                using (var pen = new Pen(isFocused ? InputFocusBorder : InputBorder, isFocused ? 1.8f : 1.2f))
+                    g.DrawPath(pen, path);
+
+                if (hasEyeToggle)
+                {
+                    float cx = Width - 20f;
+                    float cy = Height / 2f;
+                    Color eyeColor = isEyeHovered ? NeonCyan : MutedText;
+                    using var eyePen = new Pen(eyeColor, 1.6f);
+                    g.DrawArc(eyePen, cx - 9f, cy - 6f, 18f, 12f, 200, 140);
+                    g.DrawArc(eyePen, cx - 9f, cy - 6f, 18f, 12f, 20, 140);
+                    g.DrawEllipse(eyePen, cx - 2.6f, cy - 2.6f, 5.2f, 5.2f);
+                    if (!isPasswordVisible)
+                        g.DrawLine(eyePen, cx - 8f, cy + 6f, cx + 8f, cy - 6f);
+                }
+            }
+        }
+
+        private sealed class RoundedButton : Button
+        {
+            private readonly bool isPrimary;
+            private bool hovered;
+            private bool pressed;
+
+            public RoundedButton(bool isPrimary)
+            {
+                this.isPrimary = isPrimary;
+                FlatStyle = FlatStyle.Flat;
+                FlatAppearance.BorderSize = 0;
+                BackColor = BgDark;
+                SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
+                         ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            }
+
+            protected override void OnMouseEnter(EventArgs e)
+            {
+                base.OnMouseEnter(e);
+                hovered = true;
+                Invalidate();
+            }
+
+            protected override void OnMouseLeave(EventArgs e)
+            {
+                base.OnMouseLeave(e);
+                hovered = false;
+                pressed = false;
+                Invalidate();
+            }
+
+            protected override void OnMouseDown(MouseEventArgs mevent)
+            {
+                base.OnMouseDown(mevent);
+                pressed = true;
+                Invalidate();
+            }
+
+            protected override void OnMouseUp(MouseEventArgs mevent)
+            {
+                base.OnMouseUp(mevent);
+                pressed = false;
+                Invalidate();
+            }
+
+            protected override void OnPaint(PaintEventArgs pevent)
+            {
+                Graphics g = pevent.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+                g.Clear(BgDark);
+
+                var rect = new Rectangle(1, 1, Width - 3, Height - 3);
+                using GraphicsPath path = CreateRoundedRect(rect, 9);
+
+                if (isPrimary)
+                {
+                    Color start = pressed
+                        ? Color.FromArgb(24, 24, 175)
+                        : hovered ? Color.FromArgb(48, 56, 238) : GradStart;
+                    Color end = pressed
+                        ? Color.FromArgb(42, 102, 200)
+                        : hovered ? Color.FromArgb(84, 150, 255) : GradEnd;
+                    using var brush = new LinearGradientBrush(rect, start, end, LinearGradientMode.Horizontal);
+                    g.FillPath(brush, path);
+                }
+                else
+                {
+                    Color fillColor = pressed
+                        ? Color.FromArgb(18, 22, 88)
+                        : hovered ? CardBg : BgDark;
+                    using var brush = new SolidBrush(fillColor);
+                    g.FillPath(brush, path);
+                    using var borderPen = new Pen(hovered ? InputFocusBorder : CardBorder, 1.5f);
+                    g.DrawPath(borderPen, path);
+                }
+
+                TextRenderer.DrawText(
+                    g,
+                    Text,
+                    Font,
+                    rect,
+                    TextLight,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
             }
         }
     }
