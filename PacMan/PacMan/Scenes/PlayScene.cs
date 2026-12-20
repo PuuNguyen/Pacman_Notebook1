@@ -221,7 +221,7 @@ namespace PacMan.Scenes
 
                 float difficulty = challengeElapsed / challengeDuration;
                 foreach (Ghost ghost in ghosts)
-                    ghost.Speed = 75f + 55f * difficulty;
+                    ghost.Speed = 96f + 30f * difficulty;
 
                 dotDecayElapsed += dt;
                 while (dotDecayElapsed >= 0.4f)
@@ -235,7 +235,7 @@ namespace PacMan.Scenes
             {
                 var (dx, dy) = input.GetMovementDirection(twoPlayerMode: twoPlayerMode && !computerOpponent);
                 player.SetDesiredDirection(dx, dy);
-                MovePlayer(player, secondPlayer, dt);
+                player.Update(dt, map.Grid);
             }
 
             if (secondPlayer is { Lives: > 0 } && !collision.IsPlayerDying(secondPlayer))
@@ -244,7 +244,7 @@ namespace PacMan.Scenes
                     ? ChooseComputerDirection(secondPlayer)
                     : input.GetMovementDirection(playerTwo: true, twoPlayerMode: true);
                 secondPlayer.SetDesiredDirection(dx, dy);
-                MovePlayer(secondPlayer, player, dt);
+                secondPlayer.Update(dt, map.Grid);
             }
 
             bool hasActivePlayer = false;
@@ -340,8 +340,7 @@ namespace PacMan.Scenes
                     int nextRow = current.row + direction.row;
                     int nextColumn = current.column + direction.column;
                     if (nextRow < 0 || nextRow >= map.Rows || nextColumn < 0 || nextColumn >= map.Columns ||
-                        previous[nextRow, nextColumn].HasValue || map.Grid[nextRow, nextColumn] == '#' ||
-                        (nextRow == player.Row && nextColumn == player.Col))
+                        previous[nextRow, nextColumn].HasValue || map.Grid[nextRow, nextColumn] == '#')
                         continue;
                     previous[nextRow, nextColumn] = current;
                     queue.Enqueue((nextRow, nextColumn));
@@ -381,25 +380,6 @@ namespace PacMan.Scenes
             float dx = ghost.PixelX - player.PixelX;
             float dy = ghost.PixelY - player.PixelY;
             return dx * dx + dy * dy;
-        }
-        private void MovePlayer(Player mover, Player? other, float dt)
-        {
-            bool blocks = other != null
-                && other.Lives > 0
-                && collision != null && !collision.IsPlayerDying(other)
-                && (other.Row != mover.Row || other.Col != mover.Col);
-
-            char saved = ' ';
-            if (blocks)
-            {
-                saved = map.Grid[other!.Row, other.Col];
-                map.Grid[other.Row, other.Col] = '#';
-            }
-
-            mover.Update(dt, map.Grid);
-
-            if (blocks)
-                map.Grid[other!.Row, other.Col] = saved;
         }
     }
 }

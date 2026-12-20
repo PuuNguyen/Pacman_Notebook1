@@ -42,7 +42,7 @@ namespace WinFormsApp1
         public MapBrowserForm(string accountName)
         {
             _accountName = accountName;
-            Text = "Map browser";
+            Text = "Pac-Man Arcade";
             ClientSize = new Size(900, 640);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -243,6 +243,9 @@ namespace WinFormsApp1
 
         protected override void OnPaint(PaintEventArgs e)
         {
+            if (Disposing || IsDisposed)
+                return;
+
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.None;
             g.InterpolationMode = InterpolationMode.NearestNeighbor;
@@ -265,7 +268,7 @@ namespace WinFormsApp1
 
         private void DrawHeader(Graphics g)
         {
-            DrawText(g, "Map browser", _titleFont, Pac, new Point(24, 20));
+            DrawText(g, "Select map", _titleFont, Pac, new Point(24, 20));
 
             string accountText = _accountName.ToUpperInvariant();
             SizeF accountSize = g.MeasureString(accountText, _bodyFont);
@@ -598,6 +601,7 @@ namespace WinFormsApp1
 
         protected override void Dispose(bool disposing)
         {
+            base.Dispose(disposing);
             if (disposing)
             {
                 foreach (Bitmap thumb in _thumbs)
@@ -615,7 +619,6 @@ namespace WinFormsApp1
                 _buttonFont.Dispose();
                 _gameMode.Dispose();
             }
-            base.Dispose(disposing);
         }
     }
 }

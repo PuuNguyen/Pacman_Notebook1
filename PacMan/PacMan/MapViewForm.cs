@@ -39,8 +39,6 @@ namespace WinFormsApp1
         private readonly GameLoop gameLoop;
         private readonly Label scoreLabel;
         private readonly Label? secondScoreLabel;
-        private readonly Label livesLabel;
-        private readonly Label? secondLivesLabel;
         private readonly Label? timerLabel;
         private readonly Label rageModeLabel;
         private readonly Label soundLabel;
@@ -49,6 +47,7 @@ namespace WinFormsApp1
         private readonly bool hasOpponent;
         private readonly bool computerOpponent;
         private readonly string playerOneName;
+        private readonly string mapName;
         private string opponentName => computerOpponent ? "MÁY" : "PLAYER 2";
 
         private Panel resultPanel = null!;
@@ -66,6 +65,7 @@ namespace WinFormsApp1
             hasOpponent = gameMode != GameMode.OnePlayer;
             computerOpponent = gameMode == GameMode.PlayerVersusComputer;
             this.playerOneName = playerOneName;
+            this.mapName = title;
             input = new InputManager();
             fogMode = string.Equals(
                 Path.GetFileNameWithoutExtension(title), "Map3", StringComparison.OrdinalIgnoreCase);
@@ -161,34 +161,6 @@ namespace WinFormsApp1
                 timerLabel.UseCompatibleTextRendering = true;
             }
 
-            livesLabel = new Label
-            {
-                AutoSize = true,
-                ForeColor = Color.White,
-                Font = GameFonts.Hud,
-                Text = "LIVES:"
-            };
-            Controls.Add(livesLabel);
-            livesLabel.Location = new Point(
-                timerLabel?.Right + 24 ?? secondScoreLabel?.Right + 24 ?? scoreLabel.Right + 30, scoreLabel.Top);
-            livesLabel.UseCompatibleTextRendering = true;
-
-            secondLivesLabel = hasOpponent
-                ? new Label
-                {
-                    AutoSize = true,
-                    ForeColor = Color.Gold,
-                    Font = GameFonts.Hud,
-                    Text = computerOpponent ? "MÁY LIVES:" : "P2 LIVES:"
-                }
-                : null;
-            if (secondLivesLabel != null)
-            {
-                Controls.Add(secondLivesLabel);
-                secondLivesLabel.Location = new Point(secondScoreLabel!.Right + 24, secondScoreLabel.Top);
-                secondLivesLabel.UseCompatibleTextRendering = true;
-            }
-
             rageModeLabel = new Label
             {
                 AutoSize = true,
@@ -223,7 +195,7 @@ namespace WinFormsApp1
             playScene.Lost += () => BeginInvoke(() =>
                 EndGame(false, BuildResultMessage(playScene.HasTimedOut ? "Hết thời gian!" : "Game Over! Ma đã bắt hết người chơi.")));
 
-            Text = title;
+            Text = "Pac-Man Arcade";
             BackColor = Color.Black;
             DoubleBuffered = true;
             FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -244,8 +216,9 @@ namespace WinFormsApp1
                 input.KeyDown(e.KeyCode);
             };
             KeyUp += (s, e) => input.KeyUp(e.KeyCode);
+            Deactivate += (s, e) => input.Clear();
 
-            gameLoop = new GameLoop(this, playScene);
+            gameLoop = new GameLoop(this, playScene, attachPaint: false);
             Shown += (s, e) =>
             {
                 SoundManager.PlayStart();
@@ -322,14 +295,6 @@ namespace WinFormsApp1
             rageModeLabel.Visible = rageModeActive;
             if (rageModeActive)
                 rageModeLabel.Text = $"RAGE: {rageSeconds:0.0}s";
-            livesLabel.Text = hasOpponent ? "P1 LIVES:" : "LIVES:";
-            livesLabel.Location = new Point(
-                timerLabel?.Right + 24 ?? secondScoreLabel?.Right + 24 ?? scoreLabel.Right + 30, scoreLabel.Top);
-            if (secondLivesLabel != null)
-            {
-                secondLivesLabel.Text = "P2 LIVES:";
-                secondLivesLabel.Location = new Point(secondScoreLabel!.Right + 24, secondScoreLabel.Top);
-            }
 
             ImageAnimator.UpdateFrames(pacmanImage);
             ImageAnimator.UpdateFrames(greenGhostImage);
@@ -555,7 +520,7 @@ namespace WinFormsApp1
         {
             try
             {
-                int round = Provider.GetRoundNumber(Text);
+                int round = Provider.GetRoundNumber(mapName);
                 return Provider.GetBestScores(playerOneName).TryGetValue(round, out int best) ? best : 0;
             }
             catch (Exception ex) when (ex is ArgumentException || ex is LiteException)
@@ -575,7 +540,7 @@ namespace WinFormsApp1
             int previousBest = GetSavedBestScore(); 
             try
             {
-                MapBrowserForm.RecordBestScore(playerOneName, Text, bestScore);
+                MapBrowserForm.RecordBestScore(playerOneName, mapName, bestScore);
             }
             catch (LiteException exception)
             {
@@ -611,21 +576,21 @@ namespace WinFormsApp1
         private void DrawHearts(Graphics g)
         {
             const int size = 24, gap = 6;
-            int x = livesLabel.Right + 10;
-            int y = livesLabel.Top + (livesLabel.Height - size) / 2;
+            int baseRight = Math.Max(scoreLabel.Right, secondScoreLabel?.Right ?? 0);
+            int heartsX = (timerLabel != null ? Math.Max(timerLabel.Right, baseRight) : baseRight) + 20;
+            int y = scoreLabel.Top + (scoreLabel.Height - size) / 2;
 
             g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
-            g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;               
+            g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;
 
             for (int i = 0; i < playScene.Player.Lives; i++)
-                g.DrawImage(heartImage, x + i * (size + gap), y, size, size);
+                g.DrawImage(heartImage, heartsX + i * (size + gap), y, size, size);
 
-            if (playScene.SecondPlayer != null && secondLivesLabel != null)
+            if (playScene.SecondPlayer != null && secondScoreLabel != null)
             {
-                int secondX = secondLivesLabel.Right + 10;
-                int secondY = secondLivesLabel.Top + (secondLivesLabel.Height - size) / 2;
+                int secondY = secondScoreLabel.Top + (secondScoreLabel.Height - size) / 2;
                 for (int i = 0; i < playScene.SecondPlayer.Lives; i++)
-                    g.DrawImage(heartImage, secondX + i * (size + gap), secondY, size, size);
+                    g.DrawImage(heartImage, heartsX + i * (size + gap), secondY, size, size);
             }
         }
     }

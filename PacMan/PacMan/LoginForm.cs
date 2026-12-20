@@ -74,7 +74,7 @@ namespace WinFormsApp1
 
         public LoginForm()
         {
-            Text = "PAC-MAN ARCADE | ĐĂNG NHẬP";
+            Text = "Pac-Man Arcade";
             ClientSize = new Size(760, 420);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -576,7 +576,6 @@ namespace WinFormsApp1
                 var browser = new MapBrowserForm(username);
                 browser.FormClosed += (s, e) =>
                 {
-                    browser.Dispose();
                     if (!IsDisposed)
                     {
                         passwordTextBox.Clear();

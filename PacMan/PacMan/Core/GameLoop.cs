@@ -11,13 +11,15 @@ namespace PacMan.Core
         private readonly IScene scene;
         private readonly System.Windows.Forms.Timer timer;
         private readonly Stopwatch stopwatch = new();
+        private readonly bool attachPaint;
         private bool isRunning;
         private bool isInitialized;
 
-        public GameLoop(Control canvas, IScene scene, int targetFps = 60)
+        public GameLoop(Control canvas, IScene scene, int targetFps = 60, bool attachPaint = true)
         {
             this.canvas = canvas ?? throw new ArgumentNullException(nameof(canvas));
             this.scene = scene ?? throw new ArgumentNullException(nameof(scene));
+            this.attachPaint = attachPaint;
 
             if (targetFps <= 0)
                 throw new ArgumentOutOfRangeException(nameof(targetFps));
@@ -28,7 +30,8 @@ namespace PacMan.Core
             };
 
             timer.Tick += OnTick;
-            canvas.Paint += OnCanvasPaint;
+            if (attachPaint)
+                canvas.Paint += OnCanvasPaint;
         }
 
         public void Start()
@@ -75,7 +78,8 @@ namespace PacMan.Core
         {
             Stop();
             timer.Tick -= OnTick;
-            canvas.Paint -= OnCanvasPaint;
+            if (attachPaint)
+                canvas.Paint -= OnCanvasPaint;
             timer.Dispose();
         }
     }

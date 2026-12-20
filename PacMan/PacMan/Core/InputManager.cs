@@ -17,6 +17,11 @@ namespace PacMan.Core
             _pressedKeys.Remove(key);
         }
 
+        public void Clear()
+        {
+            _pressedKeys.Clear();
+        }
+
         public bool IsKeyDown(Keys key)
         {
             return _pressedKeys.Contains(key);

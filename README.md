@@ -1,388 +1,122 @@
-﻿# Pacman_Notebook1
-# MyGame – WinForms C# Game Project
+﻿# Pac-Man Arcade
 
-A 2D game built with **C# and Windows Forms (.NET 8)**. This README covers environment setup, project structure, and a working boilerplate (game loop, rendering, input) so you can start building gameplay right away.
-
----
-
-## 1. Requirements
-
-| Tool | Version | Notes |
-|------|---------|-------|
-| Windows | 10 / 11 | WinForms is Windows-only |
-| Visual Studio | 2022 (17.8+) | Workload: **.NET desktop development** |
-| .NET SDK | 8.0 | `dotnet --version` to verify |
-| Git | Latest | For version control |
-
-Optional: Visual Studio Code + C# Dev Kit (works, but the WinForms designer needs Visual Studio).
+Đồ án game **Pac-Man Arcade** 2D được xây dựng bằng **C# (.NET 10) và Windows Forms**, mang phong cách retro arcade với 4 bản đồ thử thách, 3 chế độ chơi, hệ thống tài khoản cục bộ (LiteDB) và hiệu ứng âm thanh 8-bit tự tổng hợp trong bộ nhớ.
 
 ---
 
-## 2. Create the Project
+## Thông tin đồ án
 
-### Option A – Visual Studio
-1. **Create a new project** → **Windows Forms App** (C#, *not* .NET Framework).
-2. Name: `MyGame`, Framework: **.NET 8.0**.
-3. Check **Place solution and project in the same directory** only if you want a flat layout.
+- **Tên đồ án:** Pac-Man Arcade
+- **Môn học:** Lập trình Trực quan (LTTQ)
+- **Nền tảng:** Windows (Desktop App)
+- **Công nghệ sử dụng:**
+  - **C# / .NET 10 (`net10.0-windows`)** — Windows Forms & GDI+
+  - **LiteDB (`5.0.21`)** — cơ sở dữ liệu nhúng (không cần cài SQL Server)
+  - **SoundManager (`System.Media.SoundPlayer`)** — tự tổng hợp hiệu ứng âm thanh 8-bit PCM `.wav` trực tiếp trong RAM
+  - **Font pixel:** `Pix32.ttf` & `VT323-Regular.ttf` (hỗ trợ đầy đủ tiếng Việt)
+- **Link GitHub:** https://github.com/PuuNguyen/Pacman_Notebook1
 
-### Option B – CLI
+---
+
+## Giới thiệu nhóm
+
+| STT | Tên hiển thị (Git) | Họ và tên | MSSV | Vai trò |
+|-----|--------------------|-----------|------|---------|
+| 1 | `Nguyễn Văn Việt Thắng` | *(Điền họ tên)* | *(Điền MSSV)* | UI, Sound, LiteDB, Map/FogOfWar & Balance |
+| 2 | `PuuNguyen` | *(Điền họ tên)* | *(Điền MSSV)* | *(Điền vai trò)* |
+| 3 | `ducthinh1247` | *(Điền họ tên)* | *(Điền MSSV)* | *(Điền vai trò)* |
+| 4 | `Ancomvoisuachua` / `ăn cơm với sữa chua` | *(Điền họ tên)* | *(Điền MSSV)* | *(Điền vai trò)* |
+| 5 | `homoNDT` | *(Điền họ tên)* | *(Điền MSSV)* | *(Điền vai trò)* |
+
+*(Bạn có thể cập nhật lại cột Họ tên, MSSV và gộp/chỉnh lại danh sách thành viên trước khi nộp báo cáo.)*
+
+---
+
+## Tính năng chính
+
+### 4 bản đồ (`15 × 23`, đối xứng, không ngõ cụt)
+- **Map 1 – Classic Arcade Loops:** Mê cung nhiều vòng lặp thoát hiểm và ngã 3/ngã 4 để lừa ma.
+- **Map 2 – Timed Challenge (60s):** Chế độ chạy đua thời gian, điểm coin giảm dần và ma tăng tốc cuối màn theo cơ chế *Cruise Elroy* (`80% → 105%` tốc độ người chơi).
+- **Map 3 – Fog of War:** Ghi nhớ bản đồ trong `4s` đầu, sau đó sương mù khép lại bằng alpha mask mượt (2 vòng sáng hòa liền mạch ở chế độ 2 người). Ăn viên sáng **`S`** để mở rộng vùng nhìn có cộng dồn combo.
+- **Map 4 – Boss & Minions:** Đối đầu Boss (di chuyển kiểu phục kích Dijkstra/BFS) cùng 3 minion trắng tự hồi sinh sau `5s`, và quả táo **`A`** kích hoạt **Rage Mode** (`10s`) để ăn/stun ma.
+
+### 3 chế độ chơi
+- **1 NGƯỜI** — chơi đơn chinh phục kỷ lục từng màn.
+- **2 NGƯỜI** — 2 người chơi cùng máy (`WASD` và phím mũi tên).
+- **NGƯỜI VS MÁY** — đấu điểm với bot AI tự tìm coin bằng BFS.
+
+### Tài khoản & Âm thanh
+- **Đăng nhập / Tạo tài khoản / Quên mật khẩu** ngay trên `LoginForm` (băm mật khẩu bằng PBKDF2 SHA-256 + salt ngẫu nhiên).
+- **Lưu điểm cao (`Best Score`) tự động** theo từng tài khoản và từng map tại `%LOCALAPPDATA%\PacMan\pacman.db` (tự tạo file DB khi chạy lần đầu, **không cần cài hay cấu hình server**).
+- **Âm thanh retro 8-bit** đầy đủ cho menu/click, bắt đầu màn, ăn coin, ăn táo/viên sáng, ăn ma, mất mạng, thắng và thua — không cần tải thêm file âm thanh ngoài.
+
+---
+
+## Hướng dẫn cài đặt và chạy
+
+### Yêu cầu môi trường
+- **Hệ điều hành:** Windows 10 / 11
+- **.NET SDK:** .NET 10.0 SDK (kiểm tra bằng `dotnet --version`)
+- **IDE (khuyến nghị):** Visual Studio 2022 / mới hơn (workload **.NET desktop development**)
+
+### Bước 1: Clone dự án
 ```bash
-dotnet new sln -n MyGame
-dotnet new winforms -n MyGame -o src/MyGame
-dotnet sln add src/MyGame/MyGame.csproj
-dotnet run --project src/MyGame
+git clone https://github.com/PuuNguyen/Pacman_Notebook1.git
+cd Pacman_Notebook1
 ```
 
-### Recommended `.csproj` settings
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
-    <UseWindowsForms>true</UseWindowsForms>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
-  </PropertyGroup>
+### Bước 2: Chạy dự án
 
-  <!-- Copy assets next to the .exe on build -->
-  <ItemGroup>
-    <None Update="Assets\**\*">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-</Project>
+**Cách 1 – Bằng Visual Studio:**
+1. Mở solution `PacMan/PacMan.slnx` (hoặc file `PacMan/PacMan/PacMan.csproj`).
+2. Chờ Visual Studio tự restore NuGet package (`LiteDB`).
+3. Nhấn **`F5`** để build và chạy game.
+
+**Cách 2 – Bằng dòng lệnh (.NET CLI):**
+```bash
+dotnet restore PacMan/PacMan/PacMan.csproj
+dotnet run --project PacMan/PacMan/PacMan.csproj
 ```
 
 ---
 
-## 3. Folder Structure
+## Điều khiển
 
-```
-MyGame/
-├── MyGame.sln
+| Hành động | Phím bấm |
+|-----------|----------|
+| Di chuyển (1 Người / Người 1) | `W` `A` `S` `D` *(hoặc `↑` `↓` `←` `→` khi chơi 1 người / đấu máy)* |
+| Di chuyển (Người 2) | `↑` `↓` `←` `→` |
+| Chọn map nhanh ở màn `SELECT MAP` | `↑` `↓` `←` `→`, `Enter` để chơi, `Esc` để quay lại |
+| Bật / Tắt âm thanh (SFX) | `M` *(hoặc click nút `SFX: ON/OFF`)* |
+
+---
+
+## Cấu trúc dự án
+
+```text
+Pacman_Notebook1/
 ├── README.md
-├── .gitignore
-└── src/
-    └── MyGame/
-        ├── MyGame.csproj
-        ├── Program.cs
-        ├── Forms/
-        │   └── MainForm.cs          # Window host
-        ├── Core/
-        │   ├── GameCanvas.cs        # Double-buffered drawing surface
-        │   ├── GameLoop.cs          # Fixed-step update + render
-        │   └── InputManager.cs      # Keyboard / mouse state
-        ├── Entities/
-        │   ├── Entity.cs            # Base class
-        │   └── Player.cs
-        ├── Scenes/
-        │   ├── IScene.cs
-        │   ├── MenuScene.cs
-        │   └── PlayScene.cs
-        ├── Utils/
-        │   └── MathHelper.cs
-        └── Assets/
-            ├── Images/
-            └── Sounds/
+└── PacMan/
+    └── PacMan/
+        ├── Program.cs                  # Điểm khởi chạy ứng dụng
+        ├── LoginForm.cs                # Đăng nhập / Tạo tài khoản / Quên mật khẩu + Preview map
+        ├── MapBrowserForm.cs           # Màn chọn map (SELECT MAP), chế độ chơi & Best Score
+        ├── MapViewForm.cs              # Màn chơi chính, HUD, thanh Rage & bảng Win/Game Over
+        ├── Provider.cs                 # Tầng truy xuất dữ liệu LiteDB (accounts, highscores)
+        ├── AccountStore.cs             # Xử lý đăng ký, xác thực & đặt lại mật khẩu (PBKDF2)
+        ├── GameFont.cs                 # Nạp font pixel Pix32 & VT323 (tiếng Việt)
+        ├── Asset/Fonts/                # File font pixel đi kèm
+        ├── Maps/                       # Map1.txt – Map4.txt (15 × 23)
+        ├── Core/                       # GameLoop, InputManager, SoundManager
+        ├── Entities/                   # Entities, Player, Ghost, CollisionSystem
+        ├── GameModes/                  # FogOfWar, Level4BossMode
+        ├── Scenes/                     # IScene, PlayScene
+        └── Strategies/                 # AI di chuyển ma (BFS, Dijkstra, Ambush, Random)
 ```
-
-Create the folders in Visual Studio via **Right-click project → Add → New Folder**, and keep namespaces matching folders (e.g. `MyGame.Core`).
 
 ---
 
-## 4. Boilerplate Code
+## Lưu ý
 
-### 4.1 `Core/GameCanvas.cs` – flicker-free drawing surface
-WinForms flickers by default. Use a custom control with double buffering instead of drawing on the Form directly.
-
-```csharp
-namespace MyGame.Core;
-
-public class GameCanvas : Control
-{
-    public event Action<Graphics>? RenderFrame;
-
-    public GameCanvas()
-    {
-        DoubleBuffered = true;
-        SetStyle(ControlStyles.AllPaintingInWmPaint |
-                 ControlStyles.UserPaint |
-                 ControlStyles.OptimizedDoubleBuffer, true);
-    }
-
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        var g = e.Graphics;
-        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighSpeed;
-        g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor; // crisp pixel art
-        RenderFrame?.Invoke(g);
-    }
-
-    protected override void OnPaintBackground(PaintEventArgs e) { /* skip: avoids flicker */ }
-}
-```
-
-### 4.2 `Core/InputManager.cs`
-```csharp
-namespace MyGame.Core;
-
-public class InputManager
-{
-    private readonly HashSet<Keys> _down = new();
-    private readonly HashSet<Keys> _pressed = new(); // true for one frame only
-
-    public void OnKeyDown(Keys key)
-    {
-        if (_down.Add(key)) _pressed.Add(key);
-    }
-
-    public void OnKeyUp(Keys key) => _down.Remove(key);
-
-    public bool IsDown(Keys key) => _down.Contains(key);
-    public bool WasPressed(Keys key) => _pressed.Contains(key);
-
-    public void EndFrame() => _pressed.Clear();
-}
-```
-
-### 4.3 `Core/GameLoop.cs` – fixed timestep
-```csharp
-using System.Diagnostics;
-using Timer = System.Windows.Forms.Timer;
-
-namespace MyGame.Core;
-
-public class GameLoop
-{
-    private readonly Timer _timer = new() { Interval = 1 };
-    private readonly Stopwatch _clock = Stopwatch.StartNew();
-    private double _last;
-    private double _accumulator;
-    private const double Step = 1.0 / 60.0; // 60 updates per second
-
-    public Action<double>? Update;   // receives fixed dt (seconds)
-    public Action? Render;
-
-    public GameLoop() => _timer.Tick += (_, _) => Tick();
-
-    public void Start() { _last = _clock.Elapsed.TotalSeconds; _timer.Start(); }
-    public void Stop() => _timer.Stop();
-
-    private void Tick()
-    {
-        double now = _clock.Elapsed.TotalSeconds;
-        double frame = Math.Min(now - _last, 0.25); // clamp to avoid spiral of death
-        _last = now;
-        _accumulator += frame;
-
-        while (_accumulator >= Step)
-        {
-            Update?.Invoke(Step);
-            _accumulator -= Step;
-        }
-        Render?.Invoke();
-    }
-}
-```
-
-### 4.4 `Entities/Entity.cs` & `Player.cs`
-```csharp
-namespace MyGame.Entities;
-
-public abstract class Entity
-{
-    public PointF Position;
-    public SizeF Size = new(32, 32);
-    public RectangleF Bounds => new(Position, Size);
-
-    public abstract void Update(double dt);
-    public abstract void Draw(Graphics g);
-}
-```
-
-```csharp
-using MyGame.Core;
-
-namespace MyGame.Entities;
-
-public class Player : Entity
-{
-    private readonly InputManager _input;
-    private const float Speed = 220f; // pixels / second
-
-    public Player(InputManager input, PointF start)
-    {
-        _input = input;
-        Position = start;
-    }
-
-    public override void Update(double dt)
-    {
-        float dx = 0, dy = 0;
-        if (_input.IsDown(Keys.A) || _input.IsDown(Keys.Left))  dx -= 1;
-        if (_input.IsDown(Keys.D) || _input.IsDown(Keys.Right)) dx += 1;
-        if (_input.IsDown(Keys.W) || _input.IsDown(Keys.Up))    dy -= 1;
-        if (_input.IsDown(Keys.S) || _input.IsDown(Keys.Down))  dy += 1;
-
-        Position = new PointF(Position.X + dx * Speed * (float)dt,
-                              Position.Y + dy * Speed * (float)dt);
-    }
-
-    public override void Draw(Graphics g) => g.FillRectangle(Brushes.DodgerBlue, Bounds);
-}
-```
-
-### 4.5 `Forms/MainForm.cs` – wiring everything together
-```csharp
-using MyGame.Core;
-using MyGame.Entities;
-
-namespace MyGame.Forms;
-
-public partial class MainForm : Form
-{
-    private readonly GameCanvas _canvas = new() { Dock = DockStyle.Fill, BackColor = Color.Black };
-    private readonly InputManager _input = new();
-    private readonly GameLoop _loop = new();
-    private readonly Player _player;
-
-    public MainForm()
-    {
-        InitializeComponent();
-
-        Text = "MyGame";
-        ClientSize = new Size(960, 540);
-        FormBorderStyle = FormBorderStyle.FixedSingle;
-        MaximizeBox = false;
-        StartPosition = FormStartPosition.CenterScreen;
-        KeyPreview = true;                    // form receives keys before child controls
-
-        Controls.Add(_canvas);
-        _player = new Player(_input, new PointF(100, 100));
-
-        KeyDown += (_, e) => _input.OnKeyDown(e.KeyCode);
-        KeyUp   += (_, e) => _input.OnKeyUp(e.KeyCode);
-
-        _loop.Update = dt =>
-        {
-            _player.Update(dt);
-            _input.EndFrame();
-        };
-        _loop.Render = () => _canvas.Invalidate();
-        _canvas.RenderFrame += g => _player.Draw(g);
-
-        Shown += (_, _) => _loop.Start();
-        FormClosing += (_, _) => _loop.Stop();
-    }
-}
-```
-
-### 4.6 `Program.cs`
-```csharp
-using MyGame.Forms;
-
-namespace MyGame;
-
-static class Program
-{
-    [STAThread]
-    static void Main()
-    {
-        ApplicationConfiguration.Initialize();
-        Application.Run(new MainForm());
-    }
-}
-```
-
-Run with **F5** – you should see a blue square you can move with WASD / arrow keys.
-
----
-
-## 5. Working with Assets
-
-1. Put files in `Assets/Images/` and `Assets/Sounds/`.
-2. Make sure the `.csproj` copies them to the output folder (see section 2) or set each file's **Copy to Output Directory → Copy if newer**.
-3. Load using a path relative to the executable:
-
-```csharp
-string path = Path.Combine(AppContext.BaseDirectory, "Assets", "Images", "player.png");
-using var img = Image.FromFile(path);
-```
-
-Tips:
-- Cache images (load once into a `Dictionary<string, Bitmap>`), never load inside `Update`/`Draw`.
-- For sounds, `System.Media.SoundPlayer` handles simple `.wav` files. For music/mixing, use the **NAudio** NuGet package.
-
----
-
-## 6. Performance Checklist
-
-- [ ] Draw on a **double-buffered custom control**, not on the Form.
-- [ ] Reuse `Brush`, `Pen`, `Font`, and `Bitmap` objects; don't create them every frame.
-- [ ] Separate **Update** (logic, fixed dt) from **Render** (drawing).
-- [ ] Avoid `Invalidate()` on the whole form when only part changed: use `Invalidate(Rectangle)`.
-- [ ] Use `Graphics.DrawImageUnscaled` / pre-scaled bitmaps for sprites.
-- [ ] Dispose of unmanaged resources (`using` or `Dispose()`).
-
-> WinForms uses GDI+ (CPU rendering), which is great for puzzle, board, platformer, and arcade games. For heavy effects or thousands of sprites, consider SkiaSharp (`SKGLControl`), MonoGame, or Unity.
-
----
-
-## 7. Git Setup
-
-```bash
-git init
-dotnet new gitignore
-git add .
-git commit -m "Initial WinForms game boilerplate"
-```
-
-Suggested `.gitignore` additions:
-```
-bin/
-obj/
-.vs/
-*.user
-```
-
-Branch convention: `main` (stable), `feature/<name>`, `fix/<name>`.
-
----
-
-## 8. Coding Conventions
-
-- **Classes / methods / properties:** `PascalCase`
-- **Private fields:** `_camelCase`
-- **Locals / parameters:** `camelCase`
-- One class per file; file name = class name.
-- Keep Form code-behind thin: game logic lives in `Core/`, `Entities/`, `Scenes/`.
-
----
-
-## 9. Troubleshooting
-
-| Problem | Fix |
-|---------|-----|
-| Screen flickers | Use `GameCanvas` (double buffering); override `OnPaintBackground` |
-| Arrow keys don't trigger `KeyDown` | Set `KeyPreview = true`; arrow keys are consumed by focused controls, so avoid focusable controls or override `ProcessCmdKey` |
-| Game speed differs between PCs | Multiply movement by `dt`, never assume a fixed FPS |
-| Assets not found at runtime | Check **Copy to Output Directory**, and use `AppContext.BaseDirectory` |
-| Blurry UI on high-DPI screens | Set `ApplicationHighDpiMode` / `ApplicationConfiguration.Initialize()` |
-| Timer feels jittery (~15 ms granularity) | Normal for `Forms.Timer`; the fixed-timestep loop above compensates |
-
----
-
-## 10. Next Steps
-
-1. Add a **Scene system** (`IScene` with `Enter/Update/Draw/Exit`) for Menu → Play → GameOver.
-2. Add **collision detection** (`RectangleF.IntersectsWith`).
-3. Add a **sprite sheet / animation** helper.
-4. Add **save/load** using `System.Text.Json`.
-5. Publish: `dotnet publish -c Release -r win-x64 --self-contained false`.
-
----
-
-## License
-
-Choose a license (e.g., MIT) and add a `LICENSE` file.
+- Dữ liệu tài khoản và điểm cao được lưu cục bộ trên máy người chơi tại `%LOCALAPPDATA%\PacMan\pacman.db` (có thể ghi đè đường dẫn bằng biến môi trường `PACMAN_LITEDB_PATH`).
+- Khi clone về máy mới, bạn chỉ cần mở project và nhấn `F5`, database sẽ được tự động khởi tạo.
