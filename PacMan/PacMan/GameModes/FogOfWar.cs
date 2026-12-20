@@ -252,13 +252,14 @@ namespace PacMan.GameModes
             if (State != FogState.Preview) return;
 
             string text = $"GHI NHỚ BẢN ĐỒ!  {Math.Ceiling(PreviewRemaining):0}";
-            //using var font = new Font("Consolas", 14, FontStyle.Bold);
-            using var back = new SolidBrush(Color.FromArgb(170, 0, 0, 0));
-            SizeF size = g.MeasureString(text, GameFonts.Hud);
-            var box = new RectangleF(map.Left + (map.Width - size.Width) / 2 - 10, map.Top + 6,
-                                     size.Width + 20, size.Height + 6);
+            using var back = new SolidBrush(Color.FromArgb(190, 5, 1, 15));
+            using var border = new Pen(Color.FromArgb(33, 33, 222), 2f);
+            SizeF size = g.MeasureString(text, GameFonts.ResultBody);
+            var box = new RectangleF(map.Left + (map.Width - size.Width) / 2 - 12, map.Top + 8,
+                                     size.Width + 24, size.Height + 8);
             g.FillRectangle(back, box);
-            g.DrawString(text, GameFonts.Hud, Brushes.Gold, box.Left + 10, box.Top + 3);
+            g.DrawRectangle(border, box.X, box.Y, box.Width, box.Height);
+            g.DrawString(text, GameFonts.ResultBody, Brushes.Gold, box.Left + 12, box.Top + 4);
         }
     }
 }

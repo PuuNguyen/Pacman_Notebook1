@@ -43,7 +43,6 @@ namespace WinFormsApp1
         private readonly Label? secondLivesLabel;
         private readonly Label? timerLabel;
         private readonly Label rageModeLabel;
-        private readonly ProgressBar rageModeProgressBar;
         private readonly Label soundLabel;
         private readonly Image heartImage;
         private readonly bool timedChallenge;
@@ -58,6 +57,7 @@ namespace WinFormsApp1
         private Button replayButton = null!;
         private Button exitButton = null!;
         private bool gameEnded;
+        private bool lastGameWon;
         public bool ReplayRequested { get; private set; }
 
         public MapViewForm(Map map, string title, GameMode gameMode = GameMode.OnePlayer, string playerOneName = "PLAYER 1")
@@ -201,19 +201,6 @@ namespace WinFormsApp1
             rageModeLabel.Location = new Point(10, map.Rows * TileSize + (hasOpponent ? 68 : 40));
             rageModeLabel.UseCompatibleTextRendering = true;
 
-            rageModeProgressBar = new ProgressBar
-            {
-                Minimum = 0,
-                Maximum = (int)(Player.PowerDuration * 1000f),
-                Style = ProgressBarStyle.Continuous,
-                Width = 160,
-                Height = 18,
-                Visible = false
-            };
-            Controls.Add(rageModeProgressBar);
-            rageModeProgressBar.Location = new Point(
-                rageModeLabel.Right + 10, map.Rows * TileSize + (hasOpponent ? 68 : 40));
-
             soundLabel = new Label
             {
                 AutoSize = true,
@@ -333,15 +320,8 @@ namespace WinFormsApp1
             float rageSeconds = Math.Clamp(playScene.RageModeTimeRemaining, 0f, Player.PowerDuration);
             bool rageModeActive = rageSeconds > 0f;
             rageModeLabel.Visible = rageModeActive;
-            rageModeProgressBar.Visible = rageModeActive;
             if (rageModeActive)
-            {
                 rageModeLabel.Text = $"RAGE: {rageSeconds:0.0}s";
-                rageModeProgressBar.Value = Math.Clamp(
-                    (int)Math.Round(rageSeconds * 1000f),
-                    rageModeProgressBar.Minimum,
-                    rageModeProgressBar.Maximum);
-            }
             livesLabel.Text = hasOpponent ? "P1 LIVES:" : "LIVES:";
             livesLabel.Location = new Point(
                 timerLabel?.Right + 24 ?? secondScoreLabel?.Right + 24 ?? scoreLabel.Right + 30, scoreLabel.Top);
@@ -427,6 +407,41 @@ namespace WinFormsApp1
 
             playScene.Render(g);
             DrawHearts(g);
+
+            using (var dividerPen = new Pen(Color.FromArgb(33, 33, 222), 2f))
+                g.DrawLine(dividerPen, 0, map.Rows * TileSize, map.Columns * TileSize, map.Rows * TileSize);
+
+            if (rageModeActive)
+                DrawRageBar(g, rageSeconds);
+
+            if (gameEnded)
+            {
+                using var dimBrush = new SolidBrush(Color.FromArgb(165, 5, 1, 15));
+                g.FillRectangle(dimBrush, 0, 0, map.Columns * TileSize, map.Rows * TileSize);
+            }
+        }
+
+        private void DrawRageBar(Graphics g, float rageSeconds)
+        {
+            const int barWidth = 170;
+            const int barHeight = 14;
+            int x = rageModeLabel.Right + 10;
+            int y = rageModeLabel.Top + (rageModeLabel.Height - barHeight) / 2;
+            var trackRect = new Rectangle(x, y, barWidth, barHeight);
+
+            float ratio = Math.Clamp(rageSeconds / Player.PowerDuration, 0f, 1f);
+            Color fillColor = ratio > 0.5f
+                ? Color.FromArgb(255, 238, 0)
+                : ratio > 0.25f ? Color.Orange : Color.OrangeRed;
+
+            using var trackBrush = new SolidBrush(Color.FromArgb(11, 11, 58));
+            using var fillBrush = new SolidBrush(fillColor);
+            using var borderPen = new Pen(Color.FromArgb(33, 33, 222), 2f);
+            g.FillRectangle(trackBrush, trackRect);
+            int fillWidth = (int)Math.Round((barWidth - 4) * ratio);
+            if (fillWidth > 0)
+                g.FillRectangle(fillBrush, x + 2, y + 2, fillWidth, barHeight - 4);
+            g.DrawRectangle(borderPen, x, y, barWidth, barHeight);
         }
 
         private static void DrawLightOrb(Graphics g, Rectangle rect)
@@ -470,9 +485,14 @@ namespace WinFormsApp1
             resultPanel = new Panel
             {
                 Size = new Size(450, 270),
-                BackColor = Color.FromArgb(20, 20, 40),
-                BorderStyle = BorderStyle.FixedSingle,
+                BackColor = Color.FromArgb(11, 11, 58),
                 Visible = false
+            };
+            resultPanel.Paint += (s, e) =>
+            {
+                Color borderColor = lastGameWon ? Color.FromArgb(255, 238, 0) : Color.OrangeRed;
+                using var pen = new Pen(borderColor, 3f);
+                e.Graphics.DrawRectangle(pen, 1, 1, resultPanel.Width - 3, resultPanel.Height - 3);
             };
             resultTitleLabel = new Label
             {
@@ -489,25 +509,41 @@ namespace WinFormsApp1
                 Font = GameFonts.ResultBody,
                 UseCompatibleTextRendering = true
             };
-            replayButton = MakeResultButton("PLAY AGAIN", new Point(75, 206));
-            exitButton = MakeResultButton("EXIT", new Point(235, 206));
-            replayButton.Click += (s, e) => Replay();
-            exitButton.Click += (s, e) => Close();
+            replayButton = MakeResultButton("PLAY AGAIN", new Point(75, 206), isPrimary: true);
+            exitButton = MakeResultButton("EXIT", new Point(235, 206), isPrimary: false);
+            replayButton.Click += (s, e) =>
+            {
+                SoundManager.PlayClick();
+                Replay();
+            };
+            exitButton.Click += (s, e) =>
+            {
+                SoundManager.PlayBack();
+                Close();
+            };
 
             resultPanel.Controls.AddRange(new Control[] { resultTitleLabel, resultDetailLabel, replayButton, exitButton });
             Controls.Add(resultPanel);
         }
 
-        private static Button MakeResultButton(string text, Point location) => new Button
+        private static Button MakeResultButton(string text, Point location, bool isPrimary)
         {
-            Text = text,
-            Bounds = new Rectangle(location, new Size(140, 42)),
-            FlatStyle = FlatStyle.Flat,
-            BackColor = Color.FromArgb(40, 40, 90),
-            ForeColor = Color.White,
-            Font = GameFonts.ResultButton,
-            UseCompatibleTextRendering = true
-        };
+            var button = new Button
+            {
+                Text = text,
+                Bounds = new Rectangle(location, new Size(140, 42)),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = isPrimary ? Color.FromArgb(255, 238, 0) : Color.FromArgb(5, 1, 15),
+                ForeColor = isPrimary ? Color.FromArgb(5, 1, 15) : Color.FromArgb(244, 241, 255),
+                Font = GameFonts.ResultButton,
+                Cursor = Cursors.Hand,
+                UseCompatibleTextRendering = true
+            };
+            button.FlatAppearance.BorderColor = isPrimary ? Color.FromArgb(255, 238, 0) : Color.FromArgb(33, 33, 222);
+            button.FlatAppearance.BorderSize = 2;
+            button.FlatAppearance.MouseOverBackColor = isPrimary ? Color.White : Color.FromArgb(18, 22, 88);
+            return button;
+        }
 
         private void Replay()
         {
@@ -532,6 +568,7 @@ namespace WinFormsApp1
         {
             if (gameEnded) return;
             gameEnded = true;
+            lastGameWon = isWin;
             gameLoop.Stop();
 
             int bestScore = Math.Max(playScene.Player.Score, playScene.SecondPlayer?.Score ?? 0);
@@ -556,6 +593,8 @@ namespace WinFormsApp1
                 (map.Rows * TileSize - resultPanel.Height) / 2);
             resultPanel.Visible = true;
             resultPanel.BringToFront();
+            resultPanel.Invalidate();
+            Invalidate();
             replayButton.Focus();
         }
 

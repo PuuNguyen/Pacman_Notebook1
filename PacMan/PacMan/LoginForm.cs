@@ -47,7 +47,6 @@ namespace WinFormsApp1
         private readonly List<MemoryStream> spriteStreams = new();
         private readonly Map? previewMap;
 
-        private readonly Font arcadeTitleFont = new("Consolas", 21f, FontStyle.Bold);
         private readonly Font glowTitleFont = new("Consolas", 24f, FontStyle.Bold);
         private readonly Font fieldLabelFont = new("Consolas", 8.5f, FontStyle.Bold);
         private readonly Font inputFont = new("Consolas", 11.5f, FontStyle.Regular);
@@ -306,17 +305,7 @@ namespace WinFormsApp1
                 g.DrawPath(borderPen, cardPath);
             }
 
-            using var centerFormat = new StringFormat
-            {
-                Alignment = StringAlignment.Center,
-                LineAlignment = StringAlignment.Center
-            };
-
-            using (var titleBrush = new SolidBrush(PacYellow))
-                g.DrawString("PAC-MAN\nARCADE", arcadeTitleFont, titleBrush,
-                    new RectangleF(LeftCardRect.X, LeftCardRect.Y + 18, LeftCardRect.Width, 66), centerFormat);
-
-            var mazeArea = new Rectangle(LeftCardRect.X + 16, LeftCardRect.Y + 94, LeftCardRect.Width - 32, 260);
+            var mazeArea = Rectangle.Inflate(LeftCardRect, -14, -14);
             using (GraphicsPath mazePath = CreateRoundedRect(mazeArea, 10))
             {
                 using var mazeBg = new SolidBrush(BgDark);
@@ -390,14 +379,14 @@ namespace WinFormsApp1
             };
 
             var titleRect = new RectangleF(RightX, 24, RightWidth, 44);
-            using (var glowBrush = new SolidBrush(Color.FromArgb(40, 33, 33, 222)))
+            using (var glowBrush = new SolidBrush(Color.FromArgb(45, 255, 238, 0)))
             {
                 for (int dx = -2; dx <= 2; dx += 2)
                     for (int dy = -2; dy <= 2; dy += 2)
                         g.DrawString("PAC-MAN ARCADE", glowTitleFont, glowBrush,
                             new RectangleF(titleRect.X + dx, titleRect.Y + dy, titleRect.Width, titleRect.Height), centerFormat);
             }
-            using (var titleBrush = new SolidBrush(NeonCyan))
+            using (var titleBrush = new SolidBrush(PacYellow))
                 g.DrawString("PAC-MAN ARCADE", glowTitleFont, titleBrush, titleRect, centerFormat);
         }
 
@@ -513,7 +502,6 @@ namespace WinFormsApp1
                 foreach (MemoryStream stream in spriteStreams)
                     stream.Dispose();
 
-                arcadeTitleFont.Dispose();
                 glowTitleFont.Dispose();
                 fieldLabelFont.Dispose();
                 inputFont.Dispose();
@@ -541,6 +529,22 @@ namespace WinFormsApp1
             return path;
         }
 
+        private sealed class NoCapsTipTextBox : TextBox
+        {
+            private const int EM_SHOWBALLOONTIP = 0x1503;
+
+            protected override void WndProc(ref Message m)
+            {
+                if (m.Msg == EM_SHOWBALLOONTIP)
+                {
+                    m.Result = IntPtr.Zero;
+                    return;
+                }
+
+                base.WndProc(ref m);
+            }
+        }
+
         private sealed class RoundedInputBox : Panel
         {
             private readonly bool hasEyeToggle;
@@ -566,7 +570,7 @@ namespace WinFormsApp1
                 SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
                          ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
 
-                InnerTextBox = new TextBox
+                InnerTextBox = new NoCapsTipTextBox
                 {
                     BorderStyle = BorderStyle.None,
                     BackColor = InputBg,
