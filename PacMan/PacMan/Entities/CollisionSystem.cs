@@ -206,9 +206,22 @@ namespace PacMan.Entities
                 int row = random.Next(map.Rows), column = random.Next(map.Columns);
                 if (map.Grid[row, column] == '#') continue;
                 if (Math.Abs(row - player.Row) + Math.Abs(column - player.Col) < 6) continue;
+                if (IsOccupiedByOtherActiveGhost(ghost, row, column)) continue;
                 ghost.SpawnAt(row, column);
                 return;
             }
+        }
+
+        private bool IsOccupiedByOtherActiveGhost(Ghost self, int row, int column)
+        {
+            foreach (Ghost other in ghosts)
+            {
+                if (ReferenceEquals(other, self) || other.IsDefeated)
+                    continue;
+                if (other.Row == row && other.Col == column)
+                    return true;
+            }
+            return false;
         }
         public void RegisterGhostStart(Ghost ghost)
         {

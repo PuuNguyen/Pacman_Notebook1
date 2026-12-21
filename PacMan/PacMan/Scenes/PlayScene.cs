@@ -139,6 +139,7 @@ namespace PacMan.Scenes
                         isBoss: symbol == 'B');
                     ghost.SpawnAt(row, column);
                     ghost.SetPlayerTarget(player);
+                    ghost.SetOtherGhosts(ghosts);
                     ghosts.Add(ghost);
                     if (ghost.IsBoss)
                         bossGhost = ghost;

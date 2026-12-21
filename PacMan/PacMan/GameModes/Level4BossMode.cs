@@ -119,6 +119,7 @@ namespace PacMan.GameModes
                     : bossStartPosition;
                 registerGhostStart?.Invoke(minion, startPos.row, startPos.col);
                 minion.SetPlayerTarget(players[0]);
+                minion.SetOtherGhosts(ghosts);
                 ghosts.Add(minion);
             }
 
