@@ -28,6 +28,7 @@ namespace PacMan.GameModes
         private bool rageItemSpawned;
         private bool rageModeWasActive;
         private readonly Action<Ghost, int, int>? registerGhostStart;
+        private readonly Action? onCoinOverwritten;
 
         public Level4BossMode(
             Map map,
@@ -36,7 +37,8 @@ namespace PacMan.GameModes
             IReadOnlyDictionary<char, Image> ghostSprites,
             Func<char, IGhostMovementStrategy> strategyFactory,
             Random random,
-            Action<Ghost, int, int>? registerGhostStart = null)
+            Action<Ghost, int, int>? registerGhostStart = null,
+            Action? onCoinOverwritten = null)
         {
             this.map = map ?? throw new ArgumentNullException(nameof(map));
             this.players = players ?? throw new ArgumentNullException(nameof(players));
@@ -47,6 +49,7 @@ namespace PacMan.GameModes
             this.strategyFactory = strategyFactory ?? throw new ArgumentNullException(nameof(strategyFactory));
             this.random = random ?? throw new ArgumentNullException(nameof(random));
             this.registerGhostStart = registerGhostStart;
+            this.onCoinOverwritten = onCoinOverwritten;
 
             boss = FindBoss(ghosts) ?? throw new ArgumentException(
                 "Level4BossMode cần một Boss trong danh sách Ghost.", nameof(ghosts));
@@ -119,6 +122,7 @@ namespace PacMan.GameModes
                     : bossStartPosition;
                 registerGhostStart?.Invoke(minion, startPos.row, startPos.col);
                 minion.SetPlayerTarget(players[0]);
+                minion.SetOtherGhosts(ghosts);
                 ghosts.Add(minion);
             }
 
@@ -239,22 +243,32 @@ namespace PacMan.GameModes
 
         private bool TrySpawnRageItem()
         {
-            var candidates = new List<(int row, int column)>();
+            var emptyCandidates = new List<(int row, int column)>();
+            var coinCandidates = new List<(int row, int column)>();
             for (int row = 0; row < map.Rows; row++)
             {
                 for (int column = 0; column < map.Columns; column++)
                 {
-                    if (map.Grid[row, column] == '.' &&
-                        IsWalkableSpawnPosition(row, column))
-                        candidates.Add((row, column));
+                    if (!IsWalkableSpawnPosition(row, column))
+                        continue;
+
+                    char tile = map.Grid[row, column];
+                    if (tile == ' ')
+                        emptyCandidates.Add((row, column));
+                    else if (tile == '.')
+                        coinCandidates.Add((row, column));
                 }
             }
 
+            var candidates = emptyCandidates.Count > 0 ? emptyCandidates : coinCandidates;
             if (candidates.Count == 0)
                 return false;
 
             var position = candidates[random.Next(candidates.Count)];
+            bool overwroteCoin = map.Grid[position.row, position.column] == '.';
             map.Grid[position.row, position.column] = 'A';
+            if (overwroteCoin)
+                onCoinOverwritten?.Invoke();
             return true;
         }
 

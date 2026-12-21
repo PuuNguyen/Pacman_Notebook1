@@ -271,11 +271,11 @@ namespace WinFormsApp1
 
         private void DrawMap(Graphics g)
         {
-            string text = $"SCORE: {playScene.Player.Score}";
+            string text = $"SCORE: {playScene.Player.Score:N0}";
             if (hasOpponent)
             {
-                text = $"P1: {playScene.Player.Score}";
-                string secondText = $"{(computerOpponent ? "MÁY" : "P2")}: {playScene.SecondPlayer?.Score ?? 0}";
+                text = $"P1: {playScene.Player.Score:N0}";
+                string secondText = $"{(computerOpponent ? "MÁY" : "P2")}: {(playScene.SecondPlayer?.Score ?? 0):N0}";
                 if (scoreLabel.Text != text) scoreLabel.Text = text;
                 if (secondScoreLabel!.Text != secondText) secondScoreLabel.Text = secondText;
             }
@@ -434,7 +434,7 @@ namespace WinFormsApp1
         private string BuildResultMessage(string summary)
         {
             if (!hasOpponent || playScene.SecondPlayer == null)
-                return $"{summary}\nĐiểm: {playScene.Player.Score}";
+                return $"{summary}\nĐiểm: {playScene.Player.Score:N0}";
 
             int playerTwoScore = playScene.SecondPlayer.Score;
             string result = playScene.Player.Score == playerTwoScore
@@ -442,14 +442,18 @@ namespace WinFormsApp1
                 : playScene.Player.Score > playerTwoScore
                     ? $"{playerOneName} thắng!"
                     : computerOpponent ? "MÁY thắng!" : "PLAYER 2 thắng!";
-            return $"{summary}\n{playerOneName}: {playScene.Player.Score} điểm\n{opponentName}: {playerTwoScore} điểm\n{result}";
+            return $"{summary}\n{playerOneName}: {playScene.Player.Score:N0} điểm\n{opponentName}: {playerTwoScore:N0} điểm\n{result}";
         }
 
         private void BuildResultPanel()
         {
+            int panelHeight = hasOpponent ? 298 : 270;
+            int detailHeight = hasOpponent ? 150 : 122;
+            int buttonY = hasOpponent ? 234 : 206;
+
             resultPanel = new Panel
             {
-                Size = new Size(450, 270),
+                Size = new Size(450, panelHeight),
                 BackColor = Color.FromArgb(11, 11, 58),
                 Visible = false
             };
@@ -468,14 +472,14 @@ namespace WinFormsApp1
             };
             resultDetailLabel = new Label
             {
-                Bounds = new Rectangle(20, 72, 410, 122),
+                Bounds = new Rectangle(20, 72, 410, detailHeight),
                 TextAlign = ContentAlignment.MiddleCenter,
                 ForeColor = Color.White,
                 Font = GameFonts.ResultBody,
                 UseCompatibleTextRendering = true
             };
-            replayButton = MakeResultButton("PLAY AGAIN", new Point(75, 206), isPrimary: true);
-            exitButton = MakeResultButton("EXIT", new Point(235, 206), isPrimary: false);
+            replayButton = MakeResultButton("PLAY AGAIN", new Point(75, buttonY), isPrimary: true);
+            exitButton = MakeResultButton("EXIT", new Point(235, buttonY), isPrimary: false);
             replayButton.Click += (s, e) =>
             {
                 SoundManager.PlayClick();
@@ -549,7 +553,7 @@ namespace WinFormsApp1
             }
             int highScore = Math.Max(bestScore, previousBest);
 
-            resultTitleLabel.Text = isWin ? "YOU WIN!" : "GAME OVER";
+            resultTitleLabel.Text = isWin ? "COMPLETED" : "GAME OVER";
             resultTitleLabel.ForeColor = isWin ? Color.Gold : Color.OrangeRed;
             resultDetailLabel.Text = $"{message}\nKỷ lục: {highScore:N0}";
 

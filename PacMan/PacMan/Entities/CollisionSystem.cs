@@ -25,6 +25,7 @@ namespace PacMan.Entities
 
         public bool IsGameOver { get; private set; }
         public bool IsLevelCleared { get; private set; }
+        public int DotsRemaining => dotsRemaining;
 
         public CollisionSystem(Map map, IReadOnlyList<Player> players, IReadOnlyList<Ghost> ghosts,
                                Random random, IReadOnlyList<(int row, int col)> starts)
@@ -94,7 +95,7 @@ namespace PacMan.Entities
                 IsGameOver &= player.Lives <= 0;
         }
 
-        public bool RemoveRandomCoin()
+        public bool RemoveRandomCoin(bool allowLevelClear = true)
         {
             var coins = new List<(int row, int column)>();
             for (int row = 0; row < map.Rows; row++)
@@ -112,9 +113,17 @@ namespace PacMan.Entities
             var coin = coins[random.Next(coins.Count)];
             map.Grid[coin.row, coin.column] = ' ';
             dotsRemaining--;
-            if (dotsRemaining <= 0)
+            if (allowLevelClear && dotsRemaining <= 0)
                 IsLevelCleared = true;
             return true;
+        }
+
+        public void NotifyCoinOverwritten()
+        {
+            if (dotsRemaining > 0)
+                dotsRemaining--;
+            if (dotsRemaining <= 0)
+                IsLevelCleared = true;
         }
 
         private void EatItem(Player player)
@@ -169,7 +178,10 @@ namespace PacMan.Entities
                     player.Heal();
                 }
                 else if (ghost.IsBoss)
+                {
                     ghost.Stun(1.5f);
+                    player.Heal();
+                }
                 else
                 {
                     Respawn(ghost, player);
@@ -206,9 +218,22 @@ namespace PacMan.Entities
                 int row = random.Next(map.Rows), column = random.Next(map.Columns);
                 if (map.Grid[row, column] == '#') continue;
                 if (Math.Abs(row - player.Row) + Math.Abs(column - player.Col) < 6) continue;
+                if (IsOccupiedByOtherActiveGhost(ghost, row, column)) continue;
                 ghost.SpawnAt(row, column);
                 return;
             }
+        }
+
+        private bool IsOccupiedByOtherActiveGhost(Ghost self, int row, int column)
+        {
+            foreach (Ghost other in ghosts)
+            {
+                if (ReferenceEquals(other, self) || other.IsDefeated)
+                    continue;
+                if (other.Row == row && other.Col == column)
+                    return true;
+            }
+            return false;
         }
         public void RegisterGhostStart(Ghost ghost)
         {
