@@ -536,7 +536,7 @@ namespace WinFormsApp1
             lastGameWon = isWin;
             gameLoop.Stop();
 
-            int bestScore = Math.Max(playScene.Player.Score, playScene.SecondPlayer?.Score ?? 0);
+            int bestScore = playScene.Player.Score;
             int previousBest = GetSavedBestScore(); 
             try
             {

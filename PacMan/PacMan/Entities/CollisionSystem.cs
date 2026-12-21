@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using PacMan.Maps;
+﻿using PacMan.Maps;
 
 namespace PacMan.Entities
 {
@@ -135,7 +133,6 @@ namespace PacMan.Entities
                 player.Score += 100;
                 player.ActivatePowerMode();
                 PowerItemCollected?.Invoke();
-                if (--dotsRemaining <= 0) IsLevelCleared = true;
             }
             else if (tile == 'S')
             {
@@ -154,7 +151,7 @@ namespace PacMan.Entities
         private static bool Hit(Player player, Ghost ghost)
         {
             float dx = player.PixelX - ghost.PixelX, dy = player.PixelY - ghost.PixelY;
-            float radius = player.TileSize * 0.6f;
+            float radius = player.TileSize * 0.75f;
             return dx * dx + dy * dy < radius * radius;
         }
 
@@ -166,12 +163,19 @@ namespace PacMan.Entities
                     return;
 
                 if (ghost.IsBossMinion)
+                {
                     ghost.Defeat();
+                    player.Score += 200;
+                    player.Heal();
+                }
                 else if (ghost.IsBoss)
                     ghost.Stun(1.5f);
                 else
+                {
                     Respawn(ghost, player);
-
+                    player.Score += 200;
+                    player.Heal();
+                }
                 GhostEaten?.Invoke();
             }
             else if (invincibilityTimers[playerIndex] <= 0f)
