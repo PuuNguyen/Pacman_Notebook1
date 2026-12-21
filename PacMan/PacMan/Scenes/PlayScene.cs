@@ -88,7 +88,8 @@ namespace PacMan.Scenes
             players.Add(player);
             if (twoPlayerMode)
             {
-                secondPlayer = new Player(tileSize, sprite: playerImage, outlineColor: Color.Cyan);
+                float secondSpeed = computerOpponent ? 108f : player.Speed;
+                secondPlayer = new Player(tileSize, speed: secondSpeed, sprite: playerImage, outlineColor: Color.Cyan);
                 players.Add(secondPlayer);
             }
         }
