@@ -118,6 +118,14 @@ namespace PacMan.Entities
             return true;
         }
 
+        public void NotifyCoinOverwritten()
+        {
+            if (dotsRemaining > 0)
+                dotsRemaining--;
+            if (dotsRemaining <= 0)
+                IsLevelCleared = true;
+        }
+
         private void EatItem(Player player)
         {
             char tile = map.Grid[player.Row, player.Col];
@@ -170,7 +178,10 @@ namespace PacMan.Entities
                     player.Heal();
                 }
                 else if (ghost.IsBoss)
+                {
                     ghost.Stun(1.5f);
+                    player.Heal();
+                }
                 else
                 {
                     Respawn(ghost, player);

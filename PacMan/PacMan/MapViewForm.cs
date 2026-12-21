@@ -434,7 +434,7 @@ namespace WinFormsApp1
         private string BuildResultMessage(string summary)
         {
             if (!hasOpponent || playScene.SecondPlayer == null)
-                return $"{summary}\nĐiểm: {playScene.Player.Score}";
+                return $"{summary}\nĐiểm: {playScene.Player.Score:N0}";
 
             int playerTwoScore = playScene.SecondPlayer.Score;
             string result = playScene.Player.Score == playerTwoScore
@@ -442,7 +442,7 @@ namespace WinFormsApp1
                 : playScene.Player.Score > playerTwoScore
                     ? $"{playerOneName} thắng!"
                     : computerOpponent ? "MÁY thắng!" : "PLAYER 2 thắng!";
-            return $"{summary}\n{playerOneName}: {playScene.Player.Score} điểm\n{opponentName}: {playerTwoScore} điểm\n{result}";
+            return $"{summary}\n{playerOneName}: {playScene.Player.Score:N0} điểm\n{opponentName}: {playerTwoScore:N0} điểm\n{result}";
         }
 
         private void BuildResultPanel()

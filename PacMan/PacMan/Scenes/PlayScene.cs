@@ -167,7 +167,8 @@ namespace PacMan.Scenes
                     ghostSprites,
                     strategyFactory,
                     random,
-                    newCollision.RegisterGhostStart);
+                    newCollision.RegisterGhostStart,
+                    newCollision.NotifyCoinOverwritten);
             }
 
             if (fog != null)
