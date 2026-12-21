@@ -215,6 +215,7 @@ namespace PacMan.Scenes
                 challengeElapsed = Math.Min(challengeDuration, challengeElapsed + dt);
                 if (challengeElapsed >= challengeDuration)
                 {
+                    while (collision.RemoveRandomCoin(allowLevelClear: false)) { }
                     timedOut = true;
                     SoundManager.PlayGameOver();
                     Lost?.Invoke();
@@ -225,11 +226,17 @@ namespace PacMan.Scenes
                 foreach (Ghost ghost in ghosts)
                     ghost.Speed = 96f + 30f * difficulty;
 
-                dotDecayElapsed += dt;
-                while (dotDecayElapsed >= 0.4f)
+                float remaining = challengeDuration - challengeElapsed;
+                int coinsLeft = collision.DotsRemaining;
+                if (remaining > 0f && coinsLeft > 1)
                 {
-                    dotDecayElapsed -= 0.4f;
-                    collision.RemoveRandomCoin();
+                    dotDecayElapsed += dt * (coinsLeft / remaining);
+                    while (dotDecayElapsed >= 1f && collision.DotsRemaining > 1)
+                    {
+                        dotDecayElapsed -= 1f;
+                        if (!collision.RemoveRandomCoin(allowLevelClear: false))
+                            break;
+                    }
                 }
             }
 

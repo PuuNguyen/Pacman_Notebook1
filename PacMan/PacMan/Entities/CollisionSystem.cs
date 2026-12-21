@@ -25,6 +25,7 @@ namespace PacMan.Entities
 
         public bool IsGameOver { get; private set; }
         public bool IsLevelCleared { get; private set; }
+        public int DotsRemaining => dotsRemaining;
 
         public CollisionSystem(Map map, IReadOnlyList<Player> players, IReadOnlyList<Ghost> ghosts,
                                Random random, IReadOnlyList<(int row, int col)> starts)
@@ -94,7 +95,7 @@ namespace PacMan.Entities
                 IsGameOver &= player.Lives <= 0;
         }
 
-        public bool RemoveRandomCoin()
+        public bool RemoveRandomCoin(bool allowLevelClear = true)
         {
             var coins = new List<(int row, int column)>();
             for (int row = 0; row < map.Rows; row++)
@@ -112,7 +113,7 @@ namespace PacMan.Entities
             var coin = coins[random.Next(coins.Count)];
             map.Grid[coin.row, coin.column] = ' ';
             dotsRemaining--;
-            if (dotsRemaining <= 0)
+            if (allowLevelClear && dotsRemaining <= 0)
                 IsLevelCleared = true;
             return true;
         }
