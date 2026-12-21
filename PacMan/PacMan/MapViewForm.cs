@@ -549,7 +549,7 @@ namespace WinFormsApp1
             }
             int highScore = Math.Max(bestScore, previousBest);
 
-            resultTitleLabel.Text = isWin ? "YOU WIN!" : "GAME OVER";
+            resultTitleLabel.Text = isWin ? "COMPLETED" : "GAME OVER";
             resultTitleLabel.ForeColor = isWin ? Color.Gold : Color.OrangeRed;
             resultDetailLabel.Text = $"{message}\nKỷ lục: {highScore:N0}";
 
