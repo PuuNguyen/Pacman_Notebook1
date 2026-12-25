@@ -367,6 +367,19 @@ namespace WinFormsApp1
 
             DrawWalls(g, map, tileSize, offsetX, offsetY);
 
+            bool hasBoss = false;
+            bool hasApple = false;
+            for (int row = 0; row < map.Rows; row++)
+            {
+                for (int column = 0; column < map.Columns; column++)
+                {
+                    char tile = map.Grid[row, column];
+                    if (tile == 'B') hasBoss = true;
+                    else if (tile == 'A') hasApple = true;
+                }
+            }
+            (int row, int col)? previewApplePos = hasBoss && !hasApple ? FindPreviewAppleCell(map) : null;
+
             for (int row = 0; row < map.Rows; row++)
             {
                 for (int column = 0; column < map.Columns; column++)
@@ -374,7 +387,11 @@ namespace WinFormsApp1
                     Rectangle rect = new(offsetX + column * tileSize,
                         offsetY + row * tileSize, tileSize, tileSize);
                     char tile = map.Grid[row, column];
-                    if (_sprites.TryGetValue(tile, out Image? sprite))
+                    if (previewApplePos == (row, column) && _sprites.TryGetValue('A', out Image? appleSprite))
+                        DrawSprite(g, appleSprite, rect);
+                    else if (tile == 'S')
+                        DrawLightOrb(g, rect);
+                    else if (_sprites.TryGetValue(tile, out Image? sprite))
                         DrawSprite(g, sprite, rect);
                 }
             }
@@ -426,6 +443,49 @@ namespace WinFormsApp1
         private static void DrawSprite(Graphics g, Image sprite, Rectangle rect)
         {
             g.DrawImage(sprite, rect);
+        }
+
+        private static void DrawLightOrb(Graphics g, Rectangle rect)
+        {
+            GraphicsState state = g.Save();
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using var halo = new SolidBrush(Color.FromArgb(90, 120, 220, 255));
+            using var core = new SolidBrush(Color.FromArgb(255, 235, 255, 255));
+            int haloInset = Math.Max(2, rect.Width / 10);
+            int coreInset = Math.Max(5, rect.Width * 3 / 10);
+            g.FillEllipse(halo, rect.X + haloInset, rect.Y + haloInset,
+                Math.Max(2, rect.Width - haloInset * 2), Math.Max(2, rect.Height - haloInset * 2));
+            g.FillEllipse(core, rect.X + coreInset, rect.Y + coreInset,
+                Math.Max(2, rect.Width - coreInset * 2), Math.Max(2, rect.Height - coreInset * 2));
+            g.Restore(state);
+        }
+
+        private static (int row, int col)? FindPreviewAppleCell(Map map)
+        {
+            int centerRow = map.Rows / 2;
+            int centerCol = map.Columns / 2;
+            (int row, int col)? best = null;
+            int bestDistSq = int.MaxValue;
+
+            for (int row = 0; row < map.Rows; row++)
+            {
+                for (int column = 0; column < map.Columns; column++)
+                {
+                    if (map.Grid[row, column] != '.')
+                        continue;
+
+                    int dr = row - centerRow;
+                    int dc = column - centerCol;
+                    int distSq = dr * dr + dc * dc;
+                    if (distSq < bestDistSq)
+                    {
+                        bestDistSq = distSq;
+                        best = (row, column);
+                    }
+                }
+            }
+
+            return best;
         }
 
         private void DrawButton(Graphics g, Rectangle r, string text, bool filled, bool hot,
